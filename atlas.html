@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小小農夫 V4｜蔬果探險圖鑑</title>
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小小農夫 V4.1｜蔬果探險圖鑑</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f8f5ea;color:#183f35;font:16px/1.55 system-ui}main{max-width:760px;margin:auto;padding:14px}header,nav,section{display:flex;align-items:center;justify-content:space-between;gap:8px}h1{font-size:24px;margin:4px 0}small,a{color:#496958}button{font:inherit;font-weight:600;color:inherit;border:0;padding:10px 12px;border-radius:14px;background:#e1eadf;touch-action:manipulation;cursor:pointer;min-height:44px}button:disabled{opacity:.45}nav button{flex:1}#cam{background:#175340;color:white}figure{margin:12px 0;position:relative;border-radius:24px;overflow:hidden;background:linear-gradient(#c8e5e3,#f6efcb 70%,#abc796 70%)}canvas{display:block;width:100%;height:clamp(260px,46svh,530px);touch-action:none}label{position:absolute;top:12px;left:12px;color:white;background:#163e37db;padding:5px 12px;border-radius:20px;font-size:13px;pointer-events:none}#water{background:#bce3f4}#sun{background:#ffdc86}p{margin:9px 0}b{font-size:20px}#dots{letter-spacing:3px;color:#498358}dialog{border:0;text-align:center;color:inherit;max-width:100vw;padding:4px}dialog::backdrop{background:white}dialog img{display:block;width:min(92vw,76svh);margin:auto}footer{margin-top:15px;display:flex;justify-content:space-between;align-items:center}#qr{width:200px}summary{cursor:pointer} @media(max-width:385px){button{font-size:14px;padding:9px}main{padding:10px}}
 [hidden]{display:none!important}#tabs{margin-top:9px;gap:5px}#tabs button{padding:6px 0;font-size:15px;background:white;border:1px solid #bed0b8}#tabs button[aria-pressed=true]{background:#ffe195;border-color:#e4ac45}canvas{height:clamp(215px,35svh,420px)}#help{font-size:14px;color:#496958}#fact{min-height:48px}#answer{font-weight:bold}dialog img{width:min(90vw,70svh)}dialog nav{margin-bottom:8px}dialog button{white-space:nowrap}#stage{font-size:18px}#dots{font-size:12px}#reset{padding:6px;font-size:14px}body{background:#fff8e9}#quiz{padding:10px;background:#fff0c2;border-radius:14px}#quiz nav{margin-top:7px}#quiz button{background:white}#score{font-weight:bold;color:#904417}figure{margin:9px 0} @media(max-width:370px){#dots{letter-spacing:0}#stage{font-size:16px}nav{gap:4px}nav button{padding:7px 3px}}
@@ -13,17 +13,22 @@ figure{margin:9px 0;isolation:isolate}figure canvas{height:clamp(320px,53svh,610
 #folio img{width:110px;margin:0;mix-blend-mode:multiply}#folio h2{margin:0;font-size:32px;color:var(--ink)}#folio h3{font-size:20px;margin:16px 0 4px}#folio p{line-height:1.7}#folio i{font-family:Georgia,serif}#folio small,#folio a{color:#764722}#folio section{border-bottom:1px dashed #aa7945}#folio form{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}#folio button,#earth button{background:#215743;color:white}#earth{margin-top:6px}#earth span{flex:1;font-size:14px}#earth button{padding:6px}#earth #dig{background:#a84a2a}#earth[hidden],#slip[hidden],#dig[hidden]{display:none!important}
 @media(max-width:500px){main{padding:8px}nav button{font-size:14px;padding:6px 2px}h1{font-size:21px}#score{font-size:12px}header{margin:0}#tabs{margin-top:6px}#folio article{padding:12px 20px}#folio img{width:86px}#folio h2{font-size:27px}#slip{bottom:9px;left:3%;width:94%}#peek{font-size:13px}#state{font-size:12px}#tabs button{min-height:38px}figure canvas{height:clamp(290px,51svh,540px)}}
 @media(prefers-reduced-motion:reduce){#folio[open],.unfurl{animation:none}}
+#paper{position:absolute;top:0;left:0;width:320px;height:320px;transform-origin:0 0;border-radius:8px;padding:12px 17px;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#432813;background:linear-gradient(90deg,#cc9146,#fbe3ae 8%,#fff0cb 52%,#f7dfaa 93%,#cb9041);box-shadow:0 8px 18px #28191255;line-height:1.28;gap:5px;z-index:1}
+#paper:before,#paper:after{content:'';position:absolute;left:-6px;right:-6px;top:-6px;height:17px;border-radius:12px;background:linear-gradient(#5c3319,#d68641,#703814);box-shadow:0 2px 3px #42290366}
+#paper:after{top:auto;bottom:-6px}#paper[hidden],#readbar[hidden],.reading #views,.reading #tools,.reading #guide,.reading #earth,.reading #stageRow,.reading #actions,.reading #quiz,.reading #fact,.reading #tabs{display:none!important}
+#actual{width:100%;height:145px;object-fit:contain}#arTitle{font-size:25px;font-weight:bold;color:var(--ink)}#arText{font-size:19px}#byline{font:13px system-ui}#readbar{margin:12px 0}#holdRead{background:#185844;color:white}#folio #portrait{width:100%;height:clamp(95px,20svh,180px);mix-blend-mode:normal;object-fit:contain;margin:8px auto 3px}#credit{font-size:13px;text-align:center}#folio article{max-height:83svh}#folio h3{margin-top:10px}#folio p{margin:4px 0}#folio h2{font-size:25px}#folio section{align-items:center;flex-wrap:wrap}#folio #family{font-size:15px}#state,#wide{z-index:2}#art{width:min(87vw,63svh)}#target nav{margin:6px auto;max-width:520px}#target [aria-pressed=true]{background:#214e44;color:white}#target b{font-size:16px}
 </style>
 <main><header><h1>小小農夫 <small>· 蔬果圖鑑</small></h1><small id="score">收成貼紙 0 / 4</small></header>
-<nav><button id="cam">啟動 AR</button><button id="card">展示圖卡</button><button id="book">開卷軸</button><button id="sound">音效關</button></nav>
-<nav id="tabs"><button onclick="choose(0)"></button><button onclick="choose(1)"></button><button onclick="choose(2)"></button><button onclick="choose(3)"></button></nav><figure><canvas id="c"></canvas><label id="state">預覽・可拖曳</label><button id="wide">大畫面</button><div id="slip" hidden><button id="peek"><span id="which"></span><span id="short"></span> ›</button><button id="fold" aria-label="收起提示">×</button></div></figure><nav id="views" aria-label="模型視角"><button onclick="view(0)">正面</button><button onclick="view(1)">斜看</button><button onclick="view(2)">俯視</button><button onclick="view(3)" id="follow" hidden>置中對齊</button></nav><nav id="tools" aria-label="模型大小與定位"><button id="less" onclick="resizeModel(-.25)">− 縮小</button><button id="ratio" title="還原大小" onclick="resizeModel(0)">100%</button><button id="more" onclick="resizeModel(.25)">＋ 放大</button><button id="pin">固定模型</button></nav><small id="guide">拖曳轉動 · 點百分比還原 · 固定後可移開圖卡</small>
-<section id="earth" hidden><span>土壤觀察</span><button id="soil">看地表</button><button id="dig" hidden>挖出來</button></section><section><b id="stage"></b><span id="dots"></span><button id="reset">重新種植</button></section>
+<nav><button id="cam">啟動 AR</button><button id="card">展示圖卡</button><button id="book">圖鑑預覽</button><button id="sound">音效關</button></nav>
+<nav id="tabs"><button onclick="choose(0)"></button><button onclick="choose(1)"></button><button onclick="choose(2)"></button><button onclick="choose(3)"></button></nav><figure><canvas id="c"></canvas><label id="state">預覽・可拖曳</label><button id="wide">大畫面</button><button id="paper" hidden><span id="arTitle"></span><img id="actual" alt=""><span id="byline"></span><span id="arText"></span><small>點卷軸放大閱讀 ›</small></button></figure><nav id="readbar" hidden><button id="expandRead">放大閱讀</button><button id="holdRead">固定卷軸</button></nav>
+<nav id="views" aria-label="模型視角"><button onclick="view(0)">正面</button><button onclick="view(1)">斜看</button><button onclick="view(2)">俯視</button><button onclick="view(3)" id="follow" hidden>置中對齊</button></nav><nav id="tools" aria-label="模型大小與定位"><button id="less" onclick="resizeModel(-.25)">− 縮小</button><button id="ratio" title="還原大小" onclick="resizeModel(0)">100%</button><button id="more" onclick="resizeModel(.25)">＋ 放大</button><button id="pin">固定模型</button></nav><small id="guide">拖曳轉動 · 點百分比還原 · 固定後可移開圖卡</small>
+<section id="earth" hidden><span>土壤觀察</span><button id="soil">看地表</button><button id="dig" hidden>挖出來</button></section><section id="stageRow"><b id="stage"></b><span id="dots"></span><button id="reset">重新種植</button></section>
 <p id="fact"></p><div id="quiz" hidden>收成猜一猜！我們吃的是哪個部位？<nav><button onclick="quiz(0)">果實</button><button onclick="quiz(1)">根</button><button onclick="quiz(2)">莖</button></nav><div id="answer" role="status"></div></div><nav id="actions"><button id="water">澆水</button><button id="sun">日照</button></nav>
-<p id="help">電腦按「展示圖卡」，手機按「啟動 AR」。點卷軸看故事，澆水與日照各一次就長大一步。
-<footer><details><summary>手機掃碼開啟</summary><img id="qr" src="AtlasQR.png"></details><a href="atlas-cards.html">列印四張卡</a><a href="farm.html?v=6">回 V3</a></footer>
-<dialog id="target"><img id="art" alt="蔬果卡"><nav><button onclick="showCard(cardNo+3)">上一張</button><b id="cardName"></b><button onclick="showCard(cardNo+1)">下一張</button></nav><form method="dialog"><button>回農場</button></form></dialog>
+<p id="help">掃 V3 種植卡培育植物，掃藍點知識卡看 AR 卷軸。電腦可按「展示圖卡」切換兩套。
+<footer><details><summary>手機掃碼開啟</summary><img id="qr" src="AtlasQR.png"></details><a href="atlas-cards.html?set=8">列印八張卡</a><a href="farm.html?v=6">回 V3</a></footer>
+<dialog id="target"><nav><button id="setPlant" onclick="setKind(0)">種植卡</button><button id="setStory" onclick="setKind(1)">知識卡</button></nav><img id="art" alt="蔬果卡"><nav><button onclick="showCard(cardNo+3)">上一張</button><b id="cardName"></b><button onclick="showCard(cardNo+1)">下一張</button></nav><form method="dialog"><button>回農場</button></form></dialog>
 <dialog id="folio"><article>
-<small id="num"></small><section><div><h2 id="species"></h2><i id="latin"></i><p id="family"></p></div><img id="portrait" alt=""></section>
+<small id="num"></small><section><h2 id="species"></h2><i id="latin"></i></section><p id="family"></p><img id="portrait" alt=""><div id="credit"></div>
 <h3 id="ask"></h3><p id="story"></p><h3>小小觀察員</h3><p id="observe"></p>
 <form method="dialog"><a id="source" rel="noopener" target="_blank"></a><button>收起卷軸</button></form>
 </article></dialog>
@@ -42,26 +47,81 @@ const library=[
 ['Ananas comosus','鳳梨科','聚花果','一顆鳳梨，有幾朵花？','許多小花擠在同一根花軸上。花謝後，小果實緊緊連在一起，形成一顆鳳梨。','看看果皮上的菱形果眼。每一格都對應一朵小花。','菠萝','一顆鳳梨是許多小花一起結成的果實。'],
 ['Ipomoea batatas','旋花科','塊根','地瓜把養分藏在哪裡？','地瓜又叫番薯。葉子製造的糖會送往根部，有些根把養分存成澱粉，逐漸長成肥厚的塊根。','切換地下剖面，看看細根和胖胖的地瓜怎麼連在一起。','番薯','我們吃的地瓜，是儲存養分後變粗的根。'],
 ['Solanum tuberosum','茄科','塊莖','馬鈴薯也有眼睛？','馬鈴薯的地下莖往外伸長，末端膨大成塊莖。表面的小凹點是芽眼，能長出新芽。','找一找薯塊上的小點，再和地瓜的根尖比一比。','马铃薯','馬鈴薯的芽眼會發芽，它是莖的一部分。']]
+const photos=[
+['Watermelon_cross_BNC.jpg','Prathyush Thomas','GFDL 1.2','https://www.gnu.org/licenses/old-licenses/fdl-1.2.html'],
+['Pineapple_and_cross_section.jpg','Fir0002/Flagstaffotos','CC BY-NC 3.0','https://creativecommons.org/licenses/by-nc/3.0/'],
+['Ipomoea_batatas_006.JPG','Llez','CC BY-SA 3.0','https://creativecommons.org/licenses/by-sa/3.0/'],
+['Patates.jpg','Scott Bauer, USDA ARS','公有領域','https://commons.wikimedia.org/wiki/File:Patates.jpg']]
+let reading=false,bookHold=false,blueSeen=false,kind=0
+function setPhoto(){
+let [file,by,lic,url]=photos[crop]
+for(let id of ['portrait','actual']){let el=$(id);el.src='photo'+crop+'.jpg';el.alt=crops[crop][0]+'實物照'}
+$('credit').innerHTML='<a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:'+file+'">'+by+'</a> · <a target="_blank" rel="noopener" href="'+url+'">'+lic+'</a>'
+$('byline').textContent=by+' · '+lic
+$('arTitle').textContent=crops[crop][0]+'　'+library[crop][2]
+$('arText').textContent=library[crop][7]
+}
+function asBook(on){
+reading=on;document.body.classList.toggle('reading',on)
+$('paper').hidden=!on;$('readbar').hidden=!on
+if(on){fillBook();$('holdRead').textContent=bookHold?'繼續掃描':'固定卷軸'}
+}
+function paperAt(p,w,h){
+let [[x,y],[a,b],[e,f],[j,k]]=p.map(q=>[q[0]*w,q[1]*h])
+let dx=x-a+e-j,dy=y-b+f-k,D=(a-e)*(k-f)-(j-e)*(b-f)
+if(Math.abs(D)<5)return
+let m=(dx*(k-f)-dy*(j-e))/D,n=((a-e)*dy-(b-f)*dx)/D
+let mat=[(a*(1+m)-x)/320,(b*(1+m)-y)/320,0,m/320,(j*(1+n)-x)/320,(k*(1+n)-y)/320,0,n/320,0,0,1,0,x,y,0,1]
+$('paper').style.transform='matrix3d('+mat.join(',')+')'
+}
+function spotBook(d,w,h){
+let mask=new Uint8Array(w*h),queue=new Int32Array(w*h),dots=[]
+for(let i=0;i<mask.length;i++){let r=d[4*i],g=d[4*i+1],b=d[4*i+2];mask[i]=b>78&&b>r*1.36+13&&b>g*1.22+11}
+for(let i=0;i<mask.length;i++)if(mask[i]){
+let l=w,r=0,u=h,v=0,s=0,z=1,X=0,Y=0;queue[0]=i;mask[i]=0
+while(s<z){let a=queue[s++],x=a%w,y=a/w|0;X+=x;Y+=y;l=Math.min(l,x);r=Math.max(r,x);u=Math.min(u,y);v=Math.max(v,y)
+for(let q of [a-w,a+w,x?a-1:-1,x<w-1?a+1:-1])if(mask[q]){mask[q]=0;queue[z++]=q}}
+let ratio=(r-l+1)/(v-u+1)
+if(z>=10&&ratio>.42&&ratio<2.35&&z>.48*(r-l+1)*(v-u+1))dots.push([(X/z+.5)/w,(Y/z+.5)/h,z])}
+blueSeen=dots.length>=2
+if(dots.length<4)return null
+let near=dots.sort((a,b)=>b[2]-a[2]).slice(0,7)
+for(let a=0;a<near.length-3;a++)for(let b=a+1;b<near.length-2;b++)for(let e=b+1;e<near.length-1;e++)for(let f=e+1;f<near.length;f++){
+let corners=[near[a],near[b],near[e],near[f]]
+if(corners[3][2]<corners[0][2]*.19)continue
+let cx=corners.reduce((n,p)=>n+p[0]/4,0),cy=corners.reduce((n,p)=>n+p[1]/4,0)
+corners.sort((u,v)=>Math.atan2(u[1]-cy,u[0]-cx)-Math.atan2(v[1]-cy,v[0]-cx))
+if(corners.some(([x,y],i)=>{let [l,m]=corners[(i+1)%4],[s,t]=corners[(i+2)%4];return (l-x)*(t-y)-(m-y)*(s-x)<.028}))continue
+for(let rot=0;rot<4;rot++){
+let p=corners.map((_,i)=>corners[(i+rot)%4].slice(0,2)),map=project(p,w,h)
+function val(x,y){let sum=0;for(let dx of [-12,0,12])for(let dy of [-12,0,12]){let [X,Y]=map([(x+dx-500)/800,(y+dy-500)/800,0]),off=4*(Math.floor(Y)*w+Math.floor(X));sum+=(d[off]+d[off+1]+d[off+2])/27}return sum}
+let idx=[290,430,570,710],top=idx.map(x=>val(x,100)),bottom=idx.map(x=>val(x,900)),sorted=top.slice().sort((a,b)=>a-b),id=top.indexOf(sorted[0])
+if(sorted[1]-sorted[0]>58&&sorted[0]<143&&bottom[id]-Math.max(...bottom.filter((_,i)=>i!==id))>50){p.id=id+4;return p}
+}}
+return null}
+$('paper').onclick=$('expandRead').onclick=()=>{$('folio').showModal()}
+$('holdRead').onclick=()=>{
+if(bookHold){stop();$('cam').click();return}
+if(!reading)return
+stop();bookHold=true;asBook(true);$('state').textContent='已固定卷軸・相機已關閉';$('help').textContent='點卷軸看實物照片和介紹，按繼續掃描換卡。'
+}
+function scan(data,w,h){let p=spotBook(data,w,h);return p||(blueSeen?null:track(data,w,h))}
+
 let entry=-1,cut=true,picked=false,pickStart=-5000
 const ink=['#316837','#97600e','#953959','#945222']
 function fillBook(){
 let [latin,fam,part,title,story,question,wiki,teaser]=library[crop]
 document.documentElement.style.setProperty('--ink',ink[crop])
-$('short').textContent=teaser;$('which').textContent=crops[crop][0]+'圖鑑'
+
 $('species').textContent=crops[crop][0];$('latin').textContent=latin
 $('family').textContent=fam+'　／　'+part;$('story').textContent=story;$('observe').textContent=question;$('ask').textContent=title
-if($('portrait').dataset.id!==String(crop)){$('portrait').src='leaf'+crop+'.svg';$('portrait').dataset.id=crop};$('source').href='https://zh.wikipedia.org/zh-tw/'+encodeURIComponent(wiki)
+if($('portrait').dataset.id!==String(crop)){setPhoto();$('portrait').dataset.id=crop};$('source').href='https://zh.wikipedia.org/zh-tw/'+encodeURIComponent(wiki)
 $('source').textContent='維基百科・'+(crop===1?'鳳梨':crop===2?'番薯':crops[crop][0])+' ↗'
 $('num').textContent='田野筆記　0'+(crop+1)+' / 04'
 $('earth').hidden=crop<2;$('dig').hidden=crop<2||level!==4
 $('soil').textContent=cut?'看地表':'看地下';$('dig').textContent=picked?'放回土裡':'挖出來'
 }
-function reveal(){
-entry=crop;fillBook();$('slip').hidden=false
-$('slip').classList.remove('unfurl');void $('slip').offsetWidth;$('slip').classList.add('unfurl')
-}
-$('book').onclick=$('peek').onclick=()=>{fillBook();$('folio').showModal()}
-$('fold').onclick=()=>{$('slip').hidden=true}
+$('book').onclick=()=>{fillBook();$('folio').showModal()}
 $('soil').onclick=()=>{cut=!cut;picked=false;if(cut)view(0);else view(1);fillBook()}
 $('dig').onclick=()=>{picked=!picked;cut=true;pickStart=performance.now();view(0);ping(480);fillBook()}
 $('wide').onclick=()=>{let big=document.body.classList.toggle('wide');$('wide').textContent=big?'縮回':'大畫面';if(big)document.querySelector('figure').scrollIntoView({block:'start'})}
@@ -69,9 +129,10 @@ $('wide').onclick=()=>{let big=document.body.classList.toggle('wide');$('wide').
 function choose(i){
  if(crop!==i){picked=false;cut=true}
 
- levels[crop]=[level,water,sun];crop=i;[level,water,sun]=levels[i];stamp=-5000;$('answer').textContent='';ui();if(!ar)reveal()
+ levels[crop]=[level,water,sun];crop=i;[level,water,sun]=levels[i];stamp=-5000;$('answer').textContent='';ui()
 }
-function showCard(i){cardNo=(i+4)%4;$('art').src='leaf'+cardNo+'.svg';$('art').alt=crops[cardNo][0];$('cardName').textContent=crops[cardNo][0]+' '+(cardNo+1)+'/4'}
+function setKind(i){kind=i;showCard(cardNo)}
+function showCard(i){cardNo=(i+4)%4;$('art').src=(kind?'lore':'fruit')+cardNo+'.svg';$('art').alt=crops[cardNo][0];$('cardName').textContent=crops[cardNo][0]+' '+(cardNo+1)+'/4';$('setPlant').setAttribute('aria-pressed',String(!kind));$('setStory').setAttribute('aria-pressed',String(!!kind))}
 function quiz(i){let ok=i===crops[crop][3];if(ok){badges[crop]=true;ping(760);ui()}$('answer').textContent=ok?'答對了！'+crops[crop][4]:'再猜一次！'+['瓜藤上開花，後來結了瓜。','一朵朵小花，最後合成一顆鳳梨。','它由細根慢慢變胖。','芽眼能發芽，這是莖的特徵。'][crop]}
 function ui(){fillBook();
 let [name,names,facts]=crops[crop]
@@ -142,11 +203,11 @@ return center-zoom*mid}
 let dx=shift(x0,x1,c.clientWidth),dy=shift(y0,y1,c.clientHeight)
 for(let [,pts] of faces)for(let pt of pts){pt[0]=pt[0]*zoom+dx;pt[1]=pt[1]*zoom+dy}
 }
-function stop(){entry=-1;pinned=false;fromCamera=false;lastSeen=-Infinity;$('follow').hidden=true;if(follow)view(1);seq++;pending=-1;hits=0;v.srcObject?.getTracks().forEach(t=>t.stop());v.srcObject=null;ar=false;pose=null;lockUI();$('cam').textContent='啟動 AR';$('state').textContent='預覽・可拖曳';$('help').textContent='每階段各點一次澆水和日照，代表經過一段時間。實際生長需求會隨植物種類改變。';ui()}
+function stop(){bookHold=false;asBook(false);entry=-1;pinned=false;fromCamera=false;lastSeen=-Infinity;$('follow').hidden=true;if(follow)view(1);seq++;pending=-1;hits=0;v.srcObject?.getTracks().forEach(t=>t.stop());v.srcObject=null;ar=false;pose=null;lockUI();$('cam').textContent='啟動 AR';$('state').textContent='預覽・可拖曳';$('help').textContent='每階段各點一次澆水和日照，代表經過一段時間。實際生長需求會隨植物種類改變。';ui()}
 window.addEventListener('pagehide',stop)
 $('card').onclick=()=>{stop();showCard(crop);$('target').showModal()}
-$('cam').onclick=async()=>{if(ar)return stop();if(pinned)stop();let id=++seq;try{
-$('state').textContent='請允許使用相機';let stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});if(id!==seq){stream.getTracks().forEach(t=>t.stop());return}v.srcObject=stream;await v.play();if(id!==seq)return;ar=true;entry=-1;$('slip').hidden=true;lockUI();$('follow').hidden=false;$('cam').textContent='停止 AR';$('help').textContent='對準一個完整的蔬果插圖，停一下就能開始。掃到後按「固定模型」，就可以放下手機。';ui()
+$('cam').onclick=async()=>{if(ar)return stop();if(pinned||bookHold)stop();let id=++seq;try{
+$('state').textContent='請允許使用相機';let stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});if(id!==seq){stream.getTracks().forEach(t=>t.stop());return}v.srcObject=stream;await v.play();if(id!==seq)return;ar=true;entry=-1;lockUI();$('follow').hidden=false;$('cam').textContent='停止 AR';$('help').textContent='種植卡對準蔬果即可。知識卡請讓四個藍點都入鏡，點卷軸可放大實物照片。';ui()
 }catch(e){if(id===seq){stop();$('help').textContent='請在 iPhone Safari 允許相機權限，再重新啟動 AR。'}}}
 const refs=[]
 let ready=false,stableAt=0
@@ -196,18 +257,18 @@ return best}
 async function learn(){
 let cv=document.createElement('canvas');cv.width=cv.height=200
 let ctx=cv.getContext('2d',{willReadFrequently:true}),tests=[]
-for(let i=0;i<4;i++){
-let im=new Image();im.src='leaf'+i+'.svg';await im.decode()
+for(let i=0;i<(location.hash==='#check'?8:4);i++){
+let im=new Image();im.src=(i<4?'fruit':'lore')+(i%4)+'.svg';await im.decode()
 for(let rad of [0,.27,-.27,.52,-.52]){
 ctx.fillStyle='white';ctx.fillRect(0,0,200,200);ctx.save();ctx.translate(100,100);ctx.rotate(rad);ctx.drawImage(im,-83,-83,166,166);ctx.restore()
 let data=ctx.getImageData(0,0,200,200).data,box=regions(data,200,200)[0]
-if(box)refs.push({...describe(box),id:i})
+if(box&&i<4)refs.push({...describe(box),id:i})
 if(location.hash==='#check'){
 ctx.fillStyle='#f6f5f3';ctx.fillRect(0,0,200,200);ctx.save();ctx.translate(105,99);ctx.rotate(rad*.78+.045);ctx.drawImage(im,-63,-55,126,110);ctx.restore()
 let d=ctx.getImageData(0,0,200,200).data;for(let n=0;n<d.length;n+=4)for(let j=0;j<3;j++)d[n+j]=d[n+j]*.71+8+j*2;tests.push(d)}
 }}
 ready=true
-if(tests.length)$('help').textContent='圖鑑檢查 '+tests.map(d=>track(d,200,200)?.id??'X').join(' ')+' / 空白 '+(track(new Uint8Array(160000),200,200)?.id??'無')
+if(tests.length)$('help').textContent='圖鑑檢查 '+tests.map(d=>scan(d,200,200)?.id??'X').join(' ')+' / 空白 '+(track(new Uint8Array(160000),200,200)?.id??'無')
 }
 learn().catch(()=>{$('help').textContent='圖卡載入失敗，請重新整理頁面。'})
 
@@ -333,20 +394,25 @@ faces.sort((a,b)=>b[0]-a[0]);for(let [,pts,color] of faces){g.beginPath();for(le
 let renderedKey=null,prev=-100
 function frame(t){requestAnimationFrame(frame);if($('folio').open)return;if(t-prev<40)return;prev=t
 let w=c.clientWidth,h=c.clientHeight;if(!w||!h)return
-let key=[w,h,crop,level,angle,pitch,zoom,stamp,cut,picked,picked&&t-pickStart<830?t:0].join('|')
+let key=[w,h,bookHold,crop,level,angle,pitch,zoom,stamp,cut,picked,picked&&t-pickStart<830?t:0].join('|')
 if(!ar&&t-stamp>680&&renderedKey===key)return
 renderedKey=ar||t-stamp<=680?null:key
 let dpi=Math.min(2,window.devicePixelRatio||1);if(c.width!==Math.round(w*dpi)||c.height!==Math.round(h*dpi)){c.width=Math.round(w*dpi);c.height=Math.round(h*dpi)}g.setTransform(dpi,0,0,dpi,0,0);g.clearRect(0,0,w,h)
+if(bookHold){let r=Math.min(w,h)*.43;paperAt([[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>[.5+x*r/w,.51+y*r/h]),w,h);return}
 if(ar){if(!v.videoWidth||v.readyState<2)return;let scale=Math.max(w/v.videoWidth,h/v.videoHeight);g.drawImage(v,(w-v.videoWidth*scale)/2,(h-v.videoHeight*scale)/2,v.videoWidth*scale,v.videoHeight*scale)
 let W=224,H=Math.round(W*h/w);if(buf.width!==W||buf.height!==H){buf.width=W;buf.height=H}bg.drawImage(c,0,0,W,H)
-let p=track(bg.getImageData(0,0,W,H).data,W,H),old=!!pose
-if($('folio').open)p=null;
+let p=scan(bg.getImageData(0,0,W,H).data,W,H),old=!!pose
 if(p){if(p.id===pending)hits++;else{pending=p.id;hits=1;stableAt=t}
-if(hits<4||t-stableAt<(pose&&crop!==p.id?720:260))p=null;else if(crop!==p.id){pose=null;choose(p.id);old=false}
+if(hits<4||t-stableAt<(pose&&entry!==p.id?550:220))p=null
+else if(entry!==p.id){pose=null;entry=p.id;asBook(entry>=4);if(crop!==entry%4)choose(entry%4);old=false}
 }else{pending=-1;hits=0}
-let keep=!p&&pose&&t-lastSeen<3000;if(p)lastSeen=t
+let keep=!p&&pose&&t-lastSeen<(reading?1450:3000);if(p)lastSeen=t
 pose=keep?pose:p&&pose?p.map((a,i)=>a.map((b,j)=>.55*b+.45*pose[i][j])):p
-if(!pose&&old){entry=-1;$('slip').hidden=true}if(pose&&entry!==crop)reveal();if(old!==!!pose){ui();lockUI()}$('state').textContent=pending>=0&&pending!==crop&&!p?'確認'+crops[pending][0]+'中…':keep?'暫留 '+Math.ceil((3000-t+lastSeen)/1000)+' 秒・可按固定':pose? crops[crop][0]+'卡已鎖定':'請對準蔬果插圖';if(pose)model(lens(pose,w,h),t)}else model(lens(null,w,h),t)}
+if(!pose&&old){entry=-1;asBook(false)}
+if(old!==!!pose){ui();lockUI()}
+$('state').textContent=pending>=0&&pending!==entry&&!p?'正在辨識…':keep?'暫留・可按固定':pose?crops[crop][0]+(reading?'・知識卷軸':'・種植卡'):'對準種植卡或知識卡'
+if(pose){if(reading)paperAt(pose,w,h);else model(lens(pose,w,h),t)}
+}else model(lens(null,w,h),t)}
 ui();requestAnimationFrame(frame)
 
 </script></html>
