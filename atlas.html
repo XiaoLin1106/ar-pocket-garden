@@ -17,10 +17,10 @@ figure{margin:9px 0;isolation:isolate}figure canvas{height:clamp(320px,53svh,610
 #paper:before,#paper:after{content:'';position:absolute;left:-6px;right:-6px;top:-6px;height:17px;border-radius:12px;background:linear-gradient(#5c3319,#d68641,#703814);box-shadow:0 2px 3px #42290366}
 #paper:after{top:auto;bottom:-6px}#paper[hidden],#readbar[hidden],.reading #views,.reading #tools,.reading #guide,.reading #earth,.reading #stageRow,.reading #actions,.reading #quiz,.reading #fact,.reading #tabs{display:none!important}
 #actual{width:100%;height:145px;object-fit:contain}#arTitle{font-size:25px;font-weight:bold;color:var(--ink)}#arText{font-size:19px}#byline{font:13px system-ui}#readbar{margin:12px 0}#holdRead{background:#185844;color:white}#folio #portrait{width:100%;height:clamp(95px,20svh,180px);mix-blend-mode:normal;object-fit:contain;margin:8px auto 3px}#credit{font-size:13px;text-align:center}#folio article{max-height:83svh}#folio h3{margin-top:10px}#folio p{margin:4px 0}#folio h2{font-size:25px}#folio section{align-items:center;flex-wrap:wrap}#folio #family{font-size:15px}#state,#wide{z-index:2}#art{width:min(87vw,63svh)}#target nav{margin:6px auto;max-width:520px}#target [aria-pressed=true]{background:#214e44;color:white}#target b{font-size:16px}
-</style>
+#readbar{display:grid;grid-template-columns:1fr 1.45fr 1fr 2fr 2fr;gap:4px}#readbar button{padding:8px 0;font-size:clamp(13px,3.7vw,17px);min-height:44px}#smPaper,#lgPaper{font-size:21px!important}</style>
 <main><header><h1>小小農夫 <small>· 蔬果圖鑑</small></h1><small id="score">收成貼紙 0 / 4</small></header>
 <nav><button id="cam">啟動 AR</button><button id="card">展示圖卡</button><button id="book">圖鑑預覽</button><button id="sound">音效關</button></nav>
-<nav id="tabs"><button onclick="choose(0)"></button><button onclick="choose(1)"></button><button onclick="choose(2)"></button><button onclick="choose(3)"></button></nav><figure><canvas id="c"></canvas><label id="state">預覽・可拖曳</label><button id="wide">大畫面</button><button id="paper" hidden><span id="arTitle"></span><img id="actual" alt=""><span id="byline"></span><span id="arText"></span><small>點卷軸放大閱讀 ›</small></button></figure><nav id="readbar" hidden><button id="expandRead">放大閱讀</button><button id="holdRead">固定卷軸</button></nav>
+<nav id="tabs"><button onclick="choose(0)"></button><button onclick="choose(1)"></button><button onclick="choose(2)"></button><button onclick="choose(3)"></button></nav><figure><canvas id="c"></canvas><label id="state">預覽・可拖曳</label><button id="wide">大畫面</button><button id="paper" hidden><span id="arTitle"></span><img id="actual" alt=""><span id="byline"></span><span id="arText"></span><small>點卷軸放大閱讀 ›</small></button></figure><nav id="readbar" hidden><button id="smPaper" aria-label="縮小卷軸">−</button><button id="pctPaper" aria-label="還原卷軸">100%</button><button id="lgPaper" aria-label="放大卷軸">＋</button><button id="expandRead">放大閱讀</button><button id="holdRead">固定卷軸</button></nav>
 <nav id="views" aria-label="模型視角"><button onclick="view(0)">正面</button><button onclick="view(1)">斜看</button><button onclick="view(2)">俯視</button><button onclick="view(3)" id="follow" hidden>置中對齊</button></nav><nav id="tools" aria-label="模型大小與定位"><button id="less" onclick="resizeModel(-.25)">− 縮小</button><button id="ratio" title="還原大小" onclick="resizeModel(0)">100%</button><button id="more" onclick="resizeModel(.25)">＋ 放大</button><button id="pin">固定模型</button></nav><small id="guide">拖曳轉動 · 點百分比還原 · 固定後可移開圖卡</small>
 <section id="earth" hidden><span>土壤觀察</span><button id="soil">看地表</button><button id="dig" hidden>挖出來</button></section><section id="stageRow"><b id="stage"></b><span id="dots"></span><button id="reset">重新種植</button></section>
 <p id="fact"></p><div id="quiz" hidden>收成猜一猜！我們吃的是哪個部位？<nav><button onclick="quiz(0)">果實</button><button onclick="quiz(1)">根</button><button onclick="quiz(2)">莖</button></nav><div id="answer" role="status"></div></div><nav id="actions"><button id="water">澆水</button><button id="sun">日照</button></nav>
@@ -66,7 +66,26 @@ reading=on;document.body.classList.toggle('reading',on)
 $('paper').hidden=!on;$('readbar').hidden=!on
 if(on){fillBook();$('holdRead').textContent=bookHold?'繼續掃描':'固定卷軸'}
 }
+let paperZoom=1
+function resizePaper(step){
+ paperZoom=step?Math.max(.5,Math.min(4,paperZoom+step)):1
+ $('pctPaper').textContent=Math.round(paperZoom*100)+'%'
+ $('smPaper').disabled=paperZoom<=.5
+ $('lgPaper').disabled=paperZoom>=4
+}
+$('smPaper').onclick=()=>resizePaper(-.25)
+$('lgPaper').onclick=()=>resizePaper(.25)
+$('pctPaper').onclick=()=>resizePaper(0)
 function paperAt(p,w,h){
+if(paperZoom!==1){
+ let fit=(i,size)=>{
+ let a=p.map(q=>q[i]*size),lo=Math.min(...a),hi=Math.max(...a),mid=(hi+lo)/2
+ let half=Math.min(size/2,(hi-lo)*paperZoom/2+9)
+ return x=>((x*size-mid)*paperZoom+Math.max(half,Math.min(size-half,mid)))/size
+ }
+ let fx=fit(0,w),fy=fit(1,h)
+ p=p.map(([x,y])=>[fx(x),fy(y)])
+}
 let [[x,y],[a,b],[e,f],[j,k]]=p.map(q=>[q[0]*w,q[1]*h])
 let dx=x-a+e-j,dy=y-b+f-k,D=(a-e)*(k-f)-(j-e)*(b-f)
 if(Math.abs(D)<5)return
@@ -101,9 +120,21 @@ if(sorted[1]-sorted[0]>58&&sorted[0]<143&&bottom[id]-Math.max(...bottom.filter((
 return null}
 $('paper').onclick=$('expandRead').onclick=()=>{$('folio').showModal()}
 $('holdRead').onclick=()=>{
-if(bookHold){stop();$('cam').click();return}
-if(!reading)return
-stop();bookHold=true;asBook(true);$('state').textContent='已固定卷軸・相機已關閉';$('help').textContent='點卷軸看實物照片和介紹，按繼續掃描換卡。'
+if(!reading||!pose)return
+bookHold=!bookHold
+if(!bookHold)resumeScan()
+else{
+ $('holdRead').textContent='繼續掃描'
+ $('state').textContent='卷軸已固定・相機開啟中'
+ $('help').textContent='可移開圖卡。按 ＋ 或 − 調整卷軸，按百分比還原。'
+}
+}
+function resumeScan(){
+ pinned=bookHold=fromCamera=false
+ pending=entry=-1;hits=0;pose=null;lastSeen=-Infinity
+ asBook(false);lockUI();ui()
+ $('state').textContent='對準種植卡或知識卡'
+ $('help').textContent='掃 V3 種植卡培育植物，掃藍點知識卡看 AR 卷軸。'
 }
 function scan(data,w,h){let p=spotBook(data,w,h);return p||(blueSeen?null:track(data,w,h))}
 
@@ -184,12 +215,12 @@ $('pin').disabled=ar&&!pose
 $('pin').setAttribute('aria-pressed',String(pinned))
 }
 $('pin').onclick=()=>{
-if(pinned){let scan=fromCamera;stop();if(scan)$('cam').click();return}
+if(pinned){if(ar)resumeScan();else stop();return}
 if(ar&&!pose)return
 let wasAR=ar
-stop();pinned=true;fromCamera=wasAR
-$('state').textContent=wasAR?'已固定・相機已關閉':'已固定・可拖曳'
-$('help').textContent=wasAR?'可以放下手機了！繼續培育或旋轉模型，想換圖卡時按「繼續掃描」。':'模型已固定。你可以縮放、旋轉或繼續培育。'
+pinned=true;fromCamera=wasAR
+$('state').textContent=wasAR?'模型已固定・相機開啟中':'已固定・可拖曳'
+$('help').textContent=wasAR?'可以移開圖卡了！繼續培育或旋轉模型，想換圖卡時按「繼續掃描」。':'模型已固定。你可以縮放、旋轉或繼續培育。'
 lockUI();ui()
 }
 resizeModel(0);lockUI()
@@ -398,13 +429,17 @@ let key=[w,h,bookHold,crop,level,angle,pitch,zoom,stamp,cut,picked,picked&&t-pic
 if(!ar&&t-stamp>680&&renderedKey===key)return
 renderedKey=ar||t-stamp<=680?null:key
 let dpi=Math.min(2,window.devicePixelRatio||1);if(c.width!==Math.round(w*dpi)||c.height!==Math.round(h*dpi)){c.width=Math.round(w*dpi);c.height=Math.round(h*dpi)}g.setTransform(dpi,0,0,dpi,0,0);g.clearRect(0,0,w,h)
-if(bookHold){let r=Math.min(w,h)*.43;paperAt([[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>[.5+x*r/w,.51+y*r/h]),w,h);return}
 if(ar){if(!v.videoWidth||v.readyState<2)return;let scale=Math.max(w/v.videoWidth,h/v.videoHeight);g.drawImage(v,(w-v.videoWidth*scale)/2,(h-v.videoHeight*scale)/2,v.videoWidth*scale,v.videoHeight*scale)
+if(bookHold||pinned){
+ if(bookHold)paperAt(pose,w,h)
+ else model(lens(pose,w,h),t)
+ return
+}
 let W=224,H=Math.round(W*h/w);if(buf.width!==W||buf.height!==H){buf.width=W;buf.height=H}bg.drawImage(c,0,0,W,H)
 let p=scan(bg.getImageData(0,0,W,H).data,W,H),old=!!pose
 if(p){if(p.id===pending)hits++;else{pending=p.id;hits=1;stableAt=t}
 if(hits<4||t-stableAt<(pose&&entry!==p.id?550:220))p=null
-else if(entry!==p.id){pose=null;entry=p.id;asBook(entry>=4);if(crop!==entry%4)choose(entry%4);old=false}
+else if(entry!==p.id){pose=null;entry=p.id;if(entry>=4)resizePaper(0);asBook(entry>=4);if(crop!==entry%4)choose(entry%4);old=false}
 }else{pending=-1;hits=0}
 let keep=!p&&pose&&t-lastSeen<(reading?1450:3000);if(p)lastSeen=t
 pose=keep?pose:p&&pose?p.map((a,i)=>a.map((b,j)=>.55*b+.45*pose[i][j])):p
