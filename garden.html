@@ -1,10 +1,10 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>口袋花園｜立體培育課</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f8f5ea;color:#183f35;font:16px/1.55 system-ui}main{max-width:760px;margin:auto;padding:14px}header,nav,section{display:flex;align-items:center;justify-content:space-between;gap:8px}h1{font-size:24px;margin:4px 0}small,a{color:#496958}button{font:inherit;font-weight:600;color:inherit;border:0;padding:10px 12px;border-radius:14px;background:#e1eadf;touch-action:manipulation;cursor:pointer;min-height:44px}button:disabled{opacity:.45}nav button{flex:1}#cam{background:#175340;color:white}figure{margin:12px 0;position:relative;border-radius:24px;overflow:hidden;background:linear-gradient(#c8e5e3,#f6efcb 70%,#abc796 70%)}canvas{display:block;width:100%;height:clamp(260px,46svh,530px);touch-action:none}label{position:absolute;top:12px;left:12px;color:white;background:#163e37db;padding:5px 12px;border-radius:20px;font-size:13px;pointer-events:none}#water{background:#bce3f4}#sun{background:#ffdc86}p{margin:9px 0}b{font-size:20px}#dots{letter-spacing:3px;color:#498358}dialog{border:0;text-align:center;color:inherit;max-width:100vw;padding:4px}dialog::backdrop{background:white}dialog img{display:block;width:min(92vw,76svh);margin:auto}footer{margin-top:15px;display:flex;justify-content:space-between;align-items:center}#qr{width:200px}summary{cursor:pointer} @media(max-width:385px){button{font-size:14px;padding:9px}main{padding:10px}}
-#views{gap:5px;margin-bottom:3px}#views button{padding:6px 2px;font-size:15px;min-height:42px}#views button[aria-pressed=true]{background:#21644e;color:white}#guide{font-size:13px}#follow[hidden]{display:none}canvas{cursor:grab;touch-action:none}canvas:active{cursor:grabbing}#state{pointer-events:none} @media(max-width:520px){figure{margin:7px 0}main{padding:9px 12px}canvas{height:clamp(211px,34svh,360px)}} </style>
+#views{gap:5px;margin-bottom:3px}#views button{padding:6px 2px;font-size:15px;min-height:42px}#views button[aria-pressed=true]{background:#21644e;color:white}#guide{font-size:13px}#follow[hidden]{display:none}canvas{cursor:grab;touch-action:none}canvas:active{cursor:grabbing}#state{pointer-events:none} @media(max-width:520px){figure{margin:7px 0}main{padding:9px 12px}canvas{height:clamp(211px,34svh,360px)}} #tools{gap:5px;margin:6px 0 2px}#tools button{font-size:15px;padding:6px 2px;min-height:44px}#tools #pin{flex:1.55;background:#185844;color:white}#tools #pin[aria-pressed=true]{background:#ffcf65;color:#3f3010}#tools #ratio{background:white;border:1px solid #cdd8ce;font-variant-numeric:tabular-nums}#guide{display:block;text-align:center;font-size:12px}</style>
 <main><header><h1>口袋花園</h1><small>植物觀察課　02</small></header>
 <nav><button id="cam">啟動 AR</button><button id="card">展示圖卡</button><button id="sound">音效關</button></nav>
-<figure><canvas id="c"></canvas><label id="state">預覽・可拖曳</label></figure><nav id="views" aria-label="模型視角"><button onclick="view(0)">正面</button><button onclick="view(1)">斜看</button><button onclick="view(2)">俯視</button><button onclick="view(3)" id="follow" hidden>跟圖卡</button></nav><small id="guide">拖曳模型：左右轉動，上下改變視角</small>
+<figure><canvas id="c"></canvas><label id="state">預覽・可拖曳</label></figure><nav id="views" aria-label="模型視角"><button onclick="view(0)">正面</button><button onclick="view(1)">斜看</button><button onclick="view(2)">俯視</button><button onclick="view(3)" id="follow" hidden>跟圖卡</button></nav><nav id="tools" aria-label="模型大小與定位"><button id="less" onclick="resizeModel(-.25)">− 縮小</button><button id="ratio" title="還原大小" onclick="resizeModel(0)">100%</button><button id="more" onclick="resizeModel(.25)">＋ 放大</button><button id="pin">固定模型</button></nav><small id="guide">拖曳轉動 · 點百分比還原 · 固定後可移開圖卡</small>
 <section><b id="stage"></b><span id="dots"></span><button id="reset">重新種植</button></section>
 <p id="fact"></p><nav><button id="water">澆水</button><button id="sun">日照</button></nav>
 <p id="help">每階段各點一次澆水和日照。要體驗 AR，請先在電腦按「展示圖卡」，再用手機啟動 AR。</p>
@@ -49,11 +49,42 @@ scale=Math.min(scale,Math.max(...side)*1.22,Math.max(0,cy-6)/(.76*v+.36*u+.001))
 return ([x,y,z])=>{let X=x*cs-y*sn,Y=y*cs+x*sn
 return [cx+scale*X,cy+scale*(Y*u-z*v),2-Y*v-z*u]}}
 view(1)
-function stop(){$('follow').hidden=true;if(follow)view(1);seq++;v.srcObject?.getTracks().forEach(t=>t.stop());v.srcObject=null;ar=false;pose=null;$('cam').textContent='啟動 AR';$('state').textContent='預覽・可拖曳';$('help').textContent='每階段各點一次澆水和日照，代表經過一段時間。實際生長需求會隨植物種類改變。';ui()}
+let zoom=1,pinned=false,fromCamera=false,lastSeen=-Infinity
+function resizeModel(step){
+zoom=step?Math.max(.5,Math.min(2.5,zoom+step)):1
+$('ratio').textContent=Math.round(zoom*100)+'%'
+$('less').disabled=zoom===.5;$('more').disabled=zoom===2.5
+}
+function lockUI(){
+$('pin').textContent=pinned?(fromCamera?'繼續掃描':'解除固定'):'固定模型'
+$('pin').disabled=ar&&!pose
+$('pin').setAttribute('aria-pressed',String(pinned))
+}
+$('pin').onclick=()=>{
+if(pinned){let scan=fromCamera;stop();if(scan)$('cam').click();return}
+if(ar&&!pose)return
+let wasAR=ar
+stop();pinned=true;fromCamera=wasAR
+$('state').textContent=wasAR?'已固定・相機已關閉':'已固定・可拖曳'
+$('help').textContent=wasAR?'可以放下手機了！繼續培育或旋轉模型，想換圖卡時按「繼續掃描」。':'模型已固定。你可以縮放、旋轉或繼續培育。'
+lockUI();ui()
+}
+resizeModel(0);lockUI()
+function enlarge(faces){
+if(zoom===1||!faces.length)return
+let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity
+for(let [,pts] of faces)for(let [x,y] of pts){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+function shift(a,b,size){let mid=(a+b)/2,half=(b-a)*zoom/2
+let center=half+6>=size/2?size/2:Math.max(half+6,Math.min(size-half-6,mid))
+return center-zoom*mid}
+let dx=shift(x0,x1,c.width),dy=shift(y0,y1,c.height)
+for(let [,pts] of faces)for(let pt of pts){pt[0]=pt[0]*zoom+dx;pt[1]=pt[1]*zoom+dy}
+}
+function stop(){pinned=false;fromCamera=false;lastSeen=-Infinity;$('follow').hidden=true;if(follow)view(1);seq++;v.srcObject?.getTracks().forEach(t=>t.stop());v.srcObject=null;ar=false;pose=null;lockUI();$('cam').textContent='啟動 AR';$('state').textContent='預覽・可拖曳';$('help').textContent='每階段各點一次澆水和日照，代表經過一段時間。實際生長需求會隨植物種類改變。';ui()}
 window.addEventListener('pagehide',stop)
 $('card').onclick=()=>{stop();$('target').showModal()}
-$('cam').onclick=async()=>{if(ar)return stop();let id=++seq;try{
-$('state').textContent='請允許使用相機';let stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});if(id!==seq){stream.getTracks().forEach(t=>t.stop());return}v.srcObject=stream;await v.play();if(id!==seq)return;ar=true;$('follow').hidden=false;$('cam').textContent='停止 AR';$('help').textContent='四個色點完整入鏡，圖卡置於畫面中下方。按正面看花盆，按跟圖卡恢復原始視角，再澆水和補充日照。';ui()
+$('cam').onclick=async()=>{if(ar)return stop();if(pinned)stop();let id=++seq;try{
+$('state').textContent='請允許使用相機';let stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});if(id!==seq){stream.getTracks().forEach(t=>t.stop());return}v.srcObject=stream;await v.play();if(id!==seq)return;ar=true;lockUI();$('follow').hidden=false;$('cam').textContent='停止 AR';$('help').textContent='四個色點完整入鏡，圖卡置於畫面中下方。按正面看花盆，按跟圖卡恢復原始視角，再澆水和補充日照。';ui()
 }catch(e){if(id===seq){stop();$('help').textContent='請在 iPhone Safari 允許相機權限，再重新啟動 AR。'}}}
 function track(data,w,h){
 let m=new Uint8Array(w*h),q=new Int32Array(w*h),p=[],sizes=[0,0,0,0,0]
@@ -87,14 +118,16 @@ tube(.232,H,.016,.011,['#175432','#2b7836','#54953a'])
 for(let i=0;i<(level===1?2:4);i++){let a=i*2.65+.4;ball(.09*Math.cos(a),.09*Math.sin(a),.24+(H-.24)*(.21+i*.16),.115,.054,.025,a,['#267444','#54a744','#90cd59'])}
 if(level===3)ball(0,0,H+.03,.062,.062,.088,0,['#c65130','#f07737','#ffa355'])
 if(level===4){for(let i=0;i<10;i++){let a=i*tau/10,r=.112*growth;ball(r*Math.cos(a),r*Math.sin(a),H+.025,.095*growth,.045,.04,a,['#e78b19','#ffc130','#ffdf58'])}ball(0,0,H+.052,.083,.083,.055,0,['#7a3a1b','#984c22','#c6772d'])}}
-faces.sort((a,b)=>b[0]-a[0]);for(let [,pts,color] of faces){g.beginPath();for(let [x,y] of pts)g.lineTo(x,y);g.closePath();g.fillStyle=g.strokeStyle=color;g.lineWidth=.65;g.fill();g.stroke()}}
+enlarge(faces);faces.sort((a,b)=>b[0]-a[0]);for(let [,pts,color] of faces){g.beginPath();for(let [x,y] of pts)g.lineTo(x,y);g.closePath();g.fillStyle=g.strokeStyle=color;g.lineWidth=.65;g.fill();g.stroke()}}
 let prev=-100
 function frame(t){requestAnimationFrame(frame);if(t-prev<33)return;prev=t
 let w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;if(c.width!==w||c.height!==h){c.width=w;c.height=h}g.clearRect(0,0,w,h)
 if(ar){if(!v.videoWidth||v.readyState<2)return;let scale=Math.max(w/v.videoWidth,h/v.videoHeight);g.drawImage(v,(w-v.videoWidth*scale)/2,(h-v.videoHeight*scale)/2,v.videoWidth*scale,v.videoHeight*scale)
 let W=200,H=Math.round(W*h/w);if(buf.width!==W||buf.height!==H){buf.width=W;buf.height=H}bg.drawImage(c,0,0,W,H)
-let p=track(bg.getImageData(0,0,W,H).data,W,H),old=!!pose;pose=p&&pose?p.map((a,i)=>a.map((b,j)=>.55*b+.45*pose[i][j])):p
-if(old!==!!pose)ui();$('state').textContent=pose?'已鎖定圖卡':'請對準四個色點';if(pose)model(lens(pose,w,h),t)}else model(lens(null,w,h),t)}
+let p=track(bg.getImageData(0,0,W,H).data,W,H),old=!!pose;let keep=!p&&pose&&t-lastSeen<3000;if(p)lastSeen=t
+pose=keep?pose:p&&pose?p.map((a,i)=>a.map((b,j)=>.55*b+.45*pose[i][j])):p
+if(old!==!!pose){ui();lockUI()}$('state').textContent=keep?'暫留 '+Math.ceil((3000-t+lastSeen)/1000)+' 秒・可按固定':pose?'已鎖定圖卡':'請對準四個色點';if(pose)model(lens(pose,w,h),t)}else model(lens(null,w,h),t)}
 ui();requestAnimationFrame(frame)
 </script></html>
+
 
