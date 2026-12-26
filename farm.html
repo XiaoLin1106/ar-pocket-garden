@@ -2,14 +2,14 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f8f5ea;color:#183f35;font:16px/1.55 system-ui}main{max-width:760px;margin:auto;padding:14px}header,nav,section{display:flex;align-items:center;justify-content:space-between;gap:8px}h1{font-size:24px;margin:4px 0}small,a{color:#496958}button{font:inherit;font-weight:600;color:inherit;border:0;padding:10px 12px;border-radius:14px;background:#e1eadf;touch-action:manipulation;cursor:pointer;min-height:44px}button:disabled{opacity:.45}nav button{flex:1}#cam{background:#175340;color:white}figure{margin:12px 0;position:relative;border-radius:24px;overflow:hidden;background:linear-gradient(#c8e5e3,#f6efcb 70%,#abc796 70%)}canvas{display:block;width:100%;height:clamp(260px,46svh,530px);touch-action:none}label{position:absolute;top:12px;left:12px;color:white;background:#163e37db;padding:5px 12px;border-radius:20px;font-size:13px;pointer-events:none}#water{background:#bce3f4}#sun{background:#ffdc86}p{margin:9px 0}b{font-size:20px}#dots{letter-spacing:3px;color:#498358}dialog{border:0;text-align:center;color:inherit;max-width:100vw;padding:4px}dialog::backdrop{background:white}dialog img{display:block;width:min(92vw,76svh);margin:auto}footer{margin-top:15px;display:flex;justify-content:space-between;align-items:center}#qr{width:200px}summary{cursor:pointer} @media(max-width:385px){button{font-size:14px;padding:9px}main{padding:10px}}
 [hidden]{display:none!important}#tabs{margin-top:9px;gap:5px}#tabs button{padding:6px 0;font-size:15px;background:white;border:1px solid #bed0b8}#tabs button[aria-pressed=true]{background:#ffe195;border-color:#e4ac45}canvas{height:clamp(215px,35svh,420px)}#help{font-size:14px;color:#496958}#fact{min-height:48px}#answer{font-weight:bold}dialog img{width:min(90vw,70svh)}dialog nav{margin-bottom:8px}dialog button{white-space:nowrap}#stage{font-size:18px}#dots{font-size:12px}#reset{padding:6px;font-size:14px}body{background:#fff8e9}#quiz{padding:10px;background:#fff0c2;border-radius:14px}#quiz nav{margin-top:7px}#quiz button{background:white}#score{font-weight:bold;color:#904417}figure{margin:9px 0} @media(max-width:370px){#dots{letter-spacing:0}#stage{font-size:16px}nav{gap:4px}nav button{padding:7px 3px}}
-#views{gap:5px;margin-bottom:3px}#views button{padding:6px 2px;font-size:15px;min-height:42px}#views button[aria-pressed=true]{background:#21644e;color:white}#guide{font-size:13px}#follow[hidden]{display:none}canvas{cursor:grab;touch-action:none}canvas:active{cursor:grabbing}#state{pointer-events:none} @media(max-width:520px){figure{margin:7px 0}main{padding:9px 12px}canvas{height:clamp(211px,34svh,360px)}} #tools{gap:5px;margin:6px 0 2px}#tools button{font-size:15px;padding:6px 2px;min-height:44px}#tools #pin{flex:1.55;background:#185844;color:white}#tools #pin[aria-pressed=true]{background:#ffcf65;color:#3f3010}#tools #ratio{background:white;border:1px solid #cdd8ce;font-variant-numeric:tabular-nums}#guide{display:block;text-align:center;font-size:12px}</style>
+#views{gap:5px;margin-bottom:3px}#views button{padding:6px 2px;font-size:15px;min-height:42px}#views button[aria-pressed=true]{background:#21644e;color:white}#guide{font-size:13px}#follow[hidden]{display:none}canvas{cursor:grab;touch-action:none}canvas:active{cursor:grabbing}#state{pointer-events:none} @media(max-width:520px){figure{margin:7px 0}main{padding:9px 12px}canvas{height:clamp(211px,34svh,360px)}} #tools{gap:5px;margin:6px 0 2px}#tools button{font-size:15px;padding:6px 2px;min-height:44px}#tools #pin{flex:1.55;background:#185844;color:white}#tools #pin[aria-pressed=true]{background:#ffcf65;color:#3f3010}#tools #ratio{background:white;border:1px solid #cdd8ce;font-variant-numeric:tabular-nums}#guide{display:block;text-align:center;font-size:12px}figure{background:radial-gradient(ellipse at 70% 15%,#fff9d6 0,transparent 38%),linear-gradient(#bce8eb,#ebf5db 72%,#bddc99 72%,#99c883)}#tabs button[aria-pressed=true]{background:#ffe198;color:#51321e}#tabs button{border-radius:18px}#art{object-fit:contain}</style>
 <main><header><h1>小小農夫</h1><small id="score">收成貼紙 0 / 4</small></header>
 <nav><button id="cam">啟動 AR</button><button id="card">展示圖卡</button><button id="sound">音效關</button></nav>
-<nav id="tabs"><button onclick="choose(0)"></button><button onclick="choose(1)"></button><button onclick="choose(2)"></button><button onclick="choose(3)"></button></nav><figure><canvas id="c"></canvas><label id="state">預覽・可拖曳</label></figure><nav id="views" aria-label="模型視角"><button onclick="view(0)">正面</button><button onclick="view(1)">斜看</button><button onclick="view(2)">俯視</button><button onclick="view(3)" id="follow" hidden>跟圖卡</button></nav><nav id="tools" aria-label="模型大小與定位"><button id="less" onclick="resizeModel(-.25)">− 縮小</button><button id="ratio" title="還原大小" onclick="resizeModel(0)">100%</button><button id="more" onclick="resizeModel(.25)">＋ 放大</button><button id="pin">固定模型</button></nav><small id="guide">拖曳轉動 · 點百分比還原 · 固定後可移開圖卡</small>
+<nav id="tabs"><button onclick="choose(0)"></button><button onclick="choose(1)"></button><button onclick="choose(2)"></button><button onclick="choose(3)"></button></nav><figure><canvas id="c"></canvas><label id="state">預覽・可拖曳</label></figure><nav id="views" aria-label="模型視角"><button onclick="view(0)">正面</button><button onclick="view(1)">斜看</button><button onclick="view(2)">俯視</button><button onclick="view(3)" id="follow" hidden>置中對齊</button></nav><nav id="tools" aria-label="模型大小與定位"><button id="less" onclick="resizeModel(-.25)">− 縮小</button><button id="ratio" title="還原大小" onclick="resizeModel(0)">100%</button><button id="more" onclick="resizeModel(.25)">＋ 放大</button><button id="pin">固定模型</button></nav><small id="guide">拖曳轉動 · 點百分比還原 · 固定後可移開圖卡</small>
 <section><b id="stage"></b><span id="dots"></span><button id="reset">重新種植</button></section>
 <p id="fact"></p><div id="quiz" hidden>收成猜一猜！我們吃的是哪個部位？<nav><button onclick="quiz(0)">果實</button><button onclick="quiz(1)">根</button><button onclick="quiz(2)">莖</button></nav><div id="answer" role="status"></div></div><nav id="actions"><button id="water">澆水</button><button id="sun">日照</button></nav>
 <p id="help">先選蔬果，澆水、日照各一次就長大一步！電腦按「展示圖卡」，手機按「啟動 AR」就能掃卡。
-<footer><details><summary>手機掃碼開啟</summary><img id="qr" src="FarmQR.png"></details><a href="cards.html">列印四張卡</a><a href="garden.html">種花</a></footer>
+<footer><details><summary>手機掃碼開啟</summary><img id="qr" src="FarmQR.png"></details><a href="cards.html?v=6">列印四張卡</a><a href="garden.html">種花</a></footer>
 <dialog id="target"><img id="art" alt="蔬果卡"><nav><button onclick="showCard(cardNo+3)">上一張</button><b id="cardName"></b><button onclick="showCard(cardNo+1)">下一張</button></nav><form method="dialog"><button>回農場</button></form></dialog>
 <video hidden playsinline muted></video></main>
 <script>
@@ -24,7 +24,7 @@ let crop=0,levels=crops.map(()=>[0,false,false]),badges=[false,false,false,false
 function choose(i){
  levels[crop]=[level,water,sun];crop=i;[level,water,sun]=levels[i];stamp=-5000;$('answer').textContent='';ui()
 }
-function showCard(i){cardNo=(i+4)%4;$('art').src='crop'+cardNo+'.svg';$('art').alt=crops[cardNo][0];$('cardName').textContent=crops[cardNo][0]+' '+(cardNo+1)+'/4'}
+function showCard(i){cardNo=(i+4)%4;$('art').src='fruit'+cardNo+'.svg';$('art').alt=crops[cardNo][0];$('cardName').textContent=crops[cardNo][0]+' '+(cardNo+1)+'/4'}
 function quiz(i){let ok=i===crops[crop][3];if(ok){badges[crop]=true;ping(760);ui()}$('answer').textContent=ok?'答對了！'+crops[crop][4]:'再猜一次！'+['瓜藤上開花，後來結了瓜。','一朵朵小花，最後合成一顆鳳梨。','它由細根慢慢變胖。','芽眼能發芽，這是莖的特徵。'][crop]}
 function ui(){
 let [name,names,facts]=crops[crop]
@@ -34,12 +34,6 @@ $('quiz').hidden=level!==4;$('actions').hidden=level===4
 $('tabs').querySelectorAll('button').forEach((b,i)=>{b.disabled=ar||pinned;b.setAttribute('aria-pressed',i===crop);b.textContent=(badges[i]?'★ ':'')+crops[i][0]})
 for(let [id,on,word] of [['water',water,'💧 澆水'],['sun',sun,'☀️ 日照']]){let b=$(id);b.disabled=level===4||on||ar&&!pose;b.textContent=word+(on?' ✓':'')}
 }
-function readCard(data,w,h,p){
-let map=project(p,w,h),vals=[]
-for(let i=0;i<4;i++){let sum=0
-for(let dx of [-16,0,16])for(let dy of [-15,0,15]){let [x,y]=map([(-170+i*114+dx)/740,-.5+dy/740,0]),k=4*(Math.floor(y)*w+Math.floor(x));sum+=(data[k]+data[k+1]+data[k+2])/27}
-vals.push(sum)}
-let sorted=vals.slice().sort((a,b)=>a-b);return sorted[1]-sorted[0]>52&&sorted[0]<140?vals.indexOf(sorted[0]):-1}
 
 function ping(freq){if(!enabled)return;let o=ac.createOscillator(),a=ac.createGain(),t=ac.currentTime;o.frequency.value=freq;o.frequency.exponentialRampToValueAtTime(freq*1.6,t+.15);a.gain.setValueAtTime(.07,t);a.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(a).connect(ac.destination);o.start();o.stop(t+.23)}
 $('sound').onclick=()=>{ac??=new (window.AudioContext||window.webkitAudioContext)();ac.resume();enabled=!enabled;$('sound').textContent=enabled?'音效開':'音效關';ping(540)}
@@ -98,31 +92,78 @@ for(let [,pts] of faces)for(let [x,y] of pts){x0=Math.min(x0,x);x1=Math.max(x1,x
 function shift(a,b,size){let mid=(a+b)/2,half=(b-a)*zoom/2
 let center=half+6>=size/2?size/2:Math.max(half+6,Math.min(size-half-6,mid))
 return center-zoom*mid}
-let dx=shift(x0,x1,c.width),dy=shift(y0,y1,c.height)
+let dx=shift(x0,x1,c.clientWidth),dy=shift(y0,y1,c.clientHeight)
 for(let [,pts] of faces)for(let pt of pts){pt[0]=pt[0]*zoom+dx;pt[1]=pt[1]*zoom+dy}
 }
 function stop(){pinned=false;fromCamera=false;lastSeen=-Infinity;$('follow').hidden=true;if(follow)view(1);seq++;pending=-1;hits=0;v.srcObject?.getTracks().forEach(t=>t.stop());v.srcObject=null;ar=false;pose=null;lockUI();$('cam').textContent='啟動 AR';$('state').textContent='預覽・可拖曳';$('help').textContent='每階段各點一次澆水和日照，代表經過一段時間。實際生長需求會隨植物種類改變。';ui()}
 window.addEventListener('pagehide',stop)
 $('card').onclick=()=>{stop();showCard(crop);$('target').showModal()}
 $('cam').onclick=async()=>{if(ar)return stop();if(pinned)stop();let id=++seq;try{
-$('state').textContent='請允許使用相機';let stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});if(id!==seq){stream.getTracks().forEach(t=>t.stop());return}v.srcObject=stream;await v.play();if(id!==seq)return;ar=true;lockUI();$('follow').hidden=false;$('cam').textContent='停止 AR';$('help').textContent='一次只掃一張，四角和黑色記號都要入鏡。換卡就能接著種，收成後答題拿貼紙！';ui()
+$('state').textContent='請允許使用相機';let stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});if(id!==seq){stream.getTracks().forEach(t=>t.stop());return}v.srcObject=stream;await v.play();if(id!==seq)return;ar=true;lockUI();$('follow').hidden=false;$('cam').textContent='停止 AR';$('help').textContent='對準一個完整的蔬果插圖，停一下就能開始。掃到後按「固定模型」，就可以放下手機。';ui()
 }catch(e){if(id===seq){stop();$('help').textContent='請在 iPhone Safari 允許相機權限，再重新啟動 AR。'}}}
+const refs=[]
+let ready=false,stableAt=0
+function regions(data,w,h){
+const m=new Uint8Array(w*h),seen=new Uint8Array(w*h),q=new Int32Array(w*h),boxes=[]
+for(let i=0;i<m.length;i++){
+let r=data[4*i],g=data[4*i+1],b=data[4*i+2],max=Math.max(r,g,b),min=Math.min(r,g,b)
+if(max<48||max-min<Math.max(27,max*.236))continue
+if(g>r*1.04&&g>b*1.05)m[i]=1
+else if(r>g*1.06&&r>b*.98)m[i]=b>g*1.09?2:g-b>(r-b)*.29?3:4
+else if(g>b*1.25&&r>=g*.93)m[i]=3
+}
+for(let i=0;i<m.length;i++){
+if(!m[i]||seen[i])continue
+let a=0,z=1,x0=w,y0=h,x1=0,y1=0;seen[i]=1;q[0]=i
+while(a<z){let j=q[a++],x=j%w,y=j/w|0;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)
+for(let k of [j-w,j+w,x?j-1:-1,x<w-1?j+1:-1])if(m[k]&&!seen[k]){seen[k]=1;q[z++]=k}}
+let W=x1-x0+1,H=y1-y0+1
+if(W<23||H<18||z<.18*W*H||x0<1||x1>=w-1||y0<1||y1>=h-1)continue
+boxes.push({x0,y0,W,H,z,m,w,h})
+}
+return boxes.sort((a,b)=>b.z-a.z).slice(0,5)}
+function describe({x0,y0,W,H,m,w}){
+let cells=[],count=[0,0,0,0,0],top=0,lower=0
+for(let y=0;y<20;y++)for(let x=0;x<20;x++){
+let k=m[(y0+Math.floor((y+.5)*H/20))*w+x0+Math.floor((x+.5)*W/20)]
+cells.push(k);count[k]++;if(k===1&&y<9)top++;if(k===3&&y>=8)lower++}
+return {cells,count,top,lower,ratio:W/H}}
 function track(data,w,h){
-let m=new Uint8Array(w*h),q=new Int32Array(w*h),p=[],groups=[[],[],[],[],[]]
-for(let i=0;i<m.length;i++){let r=data[i*4],g=data[i*4+1],b=data[i*4+2];m[i]=r>110&&b>100&&Math.min(r,b)>g*1.36+20&&Math.min(r,b)>.52*Math.max(r,b)?4:r>105&&r>g*1.4+14&&r>b*1.45?1:g>80&&g>r*1.26+15&&g>b*1.14+10?2:b>105&&b>r*1.4+15&&b>g*1.24+10?3:0}
-for(let i=0;i<m.length;i++){let k=m[i];if(!k)continue;let l=w,r=0,u=h,d=0,a=0,z=1,X=0,Y=0;m[i]=0;q[0]=i
-while(a<z){let j=q[a++],x=j%w,y=j/w|0;X+=x;Y+=y;l=Math.min(l,x);r=Math.max(r,x);u=Math.min(u,y);d=Math.max(d,y)
-for(let t of [j-w,j+w,x?j-1:-1,x<w-1?j+1:-1])if(m[t]===k){m[t]=0;q[z++]=t}}
-let ratio=(r-l+1)/(d-u+1)
-if(z>11&&ratio>.35&&ratio<2.8&&z>.47*(r-l+1)*(d-u+1))groups[k].push([(X/z+.5)/w,(Y/z+.5)/h,z])}
-let sets=groups.slice(1).map(a=>a.sort((u,v)=>v[2]-u[2]).slice(0,3)),best=null,max=0
-for(let r of sets[0])for(let g of sets[1])for(let b of sets[2])for(let m of sets[3]){
-let pts=[r,g,b,m],A=pts.map(a=>a[2]),area=0,valid=true
-if(Math.min(...A)<Math.max(...A)*.16)continue
-for(let i=0;i<4;i++){let [x,y]=pts[i],[a,b]=pts[(i+1)%4],[j,k]=pts[(i+2)%4];let cross=(a-x)*(k-y)-(b-y)*(j-x);if(cross<.009)valid=false;area+=cross*.25*w*h}
-if(!valid||area<=max||A.some(a=>a/area<.014||a/area>.19))continue
-let q=pts.map(a=>a.slice(0,2)),id=readCard(data,w,h,q);if(id>=0){q.id=id;best=q;max=area}}
+let best=null,quality=.60
+for(let box of regions(data,w,h)){
+let {x0,y0,W,H}=box,feat=describe(box),[blank,green,pink,yellow,red]=feat.count,N=400-blank
+for(let ref of refs){
+let i=ref.id
+if(i===3&&blank<40)continue
+if(i===0&&(red<N*.28||green<N*.055)||i===1&&(feat.top<N*.115||feat.lower<N*.34||green<N*.14)||i===2&&(pink+red<N*.43||yellow<N*.035||green>N*.08)||i===3&&(yellow<N*.68||green>N*.075||pink>N*.1))continue
+let diff=Math.abs(Math.log(feat.ratio/ref.ratio));if(diff>.57)continue
+let cost=0
+for(let j=0;j<400;j++){let a=feat.cells[j],b=ref.cells[j];if(a!==b)cost+=a&&b&&(a===2||a===4)&&(b===2||b===4)?.22:1}
+let score=1-cost/400-.16*diff-.045*Math.hypot((x0+W/2)/w-.5,(y0+H/2)/h-.5)
+if(score<=quality)continue
+quality=score
+let cx=x0+W/2,cy=y0+H*.60,R=Math.max(W,H)*.50
+best=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[(cx+u*R)/w,(cy+v*R)/h]);best.id=i
+}}
 return best}
+async function learn(){
+let cv=document.createElement('canvas');cv.width=cv.height=200
+let ctx=cv.getContext('2d',{willReadFrequently:true}),tests=[]
+for(let i=0;i<4;i++){
+let im=new Image();im.src='fruit'+i+'.svg';await im.decode()
+for(let rad of [0,.27,-.27,.52,-.52]){
+ctx.fillStyle='white';ctx.fillRect(0,0,200,200);ctx.save();ctx.translate(100,100);ctx.rotate(rad);ctx.drawImage(im,-83,-83,166,166);ctx.restore()
+let data=ctx.getImageData(0,0,200,200).data,box=regions(data,200,200)[0]
+if(box)refs.push({...describe(box),id:i})
+if(location.hash==='#check'){
+ctx.fillStyle='#f6f5f3';ctx.fillRect(0,0,200,200);ctx.save();ctx.translate(105,99);ctx.rotate(rad*.78+.045);ctx.drawImage(im,-63,-55,126,110);ctx.restore()
+let d=ctx.getImageData(0,0,200,200).data;for(let n=0;n<d.length;n+=4)for(let j=0;j<3;j++)d[n+j]=d[n+j]*.71+8+j*2;tests.push(d)}
+}}
+ready=true
+if(tests.length)$('help').textContent='圖卡檢查 '+tests.map(d=>track(d,200,200)?.id??'X').join(' ')+' / 空白 '+(track(new Uint8Array(160000),200,200)?.id??'無')
+}
+learn().catch(()=>{$('help').textContent='圖卡載入失敗，請重新整理頁面。'})
+
 // Perspective mapping from a unit square. Estimate height axis from the two plane directions.
 function project(p,w,h){
 let f=Math.max(w,h)*1.1,pts=p.map(([x,y])=>[(x-.5)*w/f,(y-.5)*h/f])
@@ -135,16 +176,33 @@ let faces=[],tau=Math.PI*2
 function face(points,color){let pts=points.map(proj);faces.push([pts.reduce((sum,p)=>sum+p[2],0)/pts.length,pts,color])}
 function ring(x,y,z,r,i,N=20){let a=tau*i/N;return [x+r*Math.cos(a),y+r*Math.sin(a),z]}
 function tube(z,h,r,R,colors){for(let i=0;i<20;i++)face([ring(0,0,z,r,i),ring(0,0,z,r,i+1),ring(0,0,h,R,i+1),ring(0,0,h,R,i)],colors[Math.floor((1+Math.cos(i*tau/20))*1.49)]);face(Array.from({length:20},(_,i)=>ring(0,0,h,R,i)),colors[1])}
-function ball(x,y,z,rx,ry,rz,angle,col){function pt(i,j){let a=i*tau/10,b=j*Math.PI/5-Math.PI/2,u=rx*Math.cos(a)*Math.cos(b),v=ry*Math.sin(a)*Math.cos(b);return [x+u*Math.cos(angle)-v*Math.sin(angle),y+u*Math.sin(angle)+v*Math.cos(angle),z+rz*Math.sin(b)]}
-for(let i=0;i<10;i++)for(let j=0;j<5;j++)face([pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)],col[j<2?0:j===4?2:1])}
-let L=level,under=crop>=2,green=['#145943','#399449','#84c854'],gold=['#ad6218','#e09824','#ffcf49'],soil=['#623b27','#925735','#ad7140'],purple=['#762846','#af4260','#d47275'],tan=['#a66732','#d9a75d','#f7d187'],dark=['#123e31','#175234','#21693c'],K=Math.min(1,Math.max(0,(t-stamp)/600)),grow=.76+.24*K
-function leaf(x,y,z,a,r){ball(x,y,z,r,r*.48,.017,a,green)}
+function tint(hex,f){let n=parseInt(hex.slice(1),16),ch=x=>Math.max(0,Math.min(255,Math.round(x*f+Math.max(0,f-1)*48)));return 'rgb('+ch(n>>16)+','+ch(n>>8&255)+','+ch(n&255)+')'}
+function ball(x,y,z,rx,ry,rz,a,col){
+let big=rx>.049,N=big?18:8,M=big?10:5,ca=Math.cos(a),sa=Math.sin(a)
+function pt(i,j){let u=i*tau/N,v=(j/M-.5)*Math.PI,X=rx*Math.cos(u)*Math.cos(v),Y=ry*Math.sin(u)*Math.cos(v);return [x+X*ca-Y*sa,y+X*sa+Y*ca,z+rz*Math.sin(v)]}
+for(let i=0;i<N;i++)for(let j=0;j<M;j++){let u=(i+.5)*tau/N+a,v=((j+.5)/M-.5)*Math.PI,light=Math.max(0,Math.sin(v)*.77+Math.cos(v)*Math.sin(u-.67)*.62)
+face([pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)],tint(col[1],.74+.46*light+.09*Math.sin(v)))}}
+
+let L=level,under=crop>=2,green=['#10634b','#439b48','#9bd74c'],gold=['#b85c13','#f8ad22','#ffe776'],soil=['#623b27','#925735','#ad7140'],purple=['#812449','#bc4165','#eb827e'],tan=['#a66732','#d9a75d','#f7d187'],dark=['#123e31','#175234','#21693c'],K=Math.min(1,Math.max(0,(t-stamp)/600)),grow=.76+.24*K
+function leaf(x,y,z,a,r){
+let co=Math.cos(a),si=Math.sin(a)
+function pt(k,j){let u=k/8,b=Math.sin(Math.PI*u),X=r*(2*u-1),Y=r*.56*b*j
+return [x+X*co-Y*si,y+X*si+Y*co,z+.046*u+.026*b-.014*b*Math.abs(j)]}
+for(let k=0;k<8;k++)for(let j of [-1,1]){face([pt(k,0),pt(k,j),pt(k+1,j),pt(k+1,0)],tint(j>0?'#50ac49':'#319252',.84+k*.044));if(j===1){let A=pt(k,0),B=pt(k+1,0);stick(A[0],A[1],A[2]+.002,B[0],B[1],B[2]+.002,.0024,'#bddd6d')}}}
+
 function stick(x,y,z,X,Y,Z,r,col){let a=Math.atan2(Y-y,X-x),u=r*Math.cos(a+1.57),v=r*Math.sin(a+1.57);face([[x+u,y+v,z],[x-u,y-v,z],[X-u,Y-v,Z],[X+u,Y+v,Z]],col);face([[x,y,z+r],[x,y,z-r],[X,Y,Z-r],[X,Y,Z+r]],col)}
-function crown(z,r){for(let i=0;i<10;i++){let a=i*tau/10,b=i%2?.62:1,tip=[r*b*Math.cos(a),r*b*Math.sin(a),z+r*(1.35-b*.85)];for(let s of [-1,1])face([[0,0,z],[r*.39*Math.cos(a+s*.44),r*.39*Math.sin(a+s*.44),z+.04],tip],s===1?'#348945':'#6bb442')}}
-if(!under){tube(.01,.10,.28,.31,soil);tube(.10,.116,.312,.312,green)}
+function crown(z,r){
+for(let i=0;i<14;i++){let a=i*2.4,b=1-i*.051
+function pt(k,j){let u=k/5,X=r*b*u,Y=r*.145*(1-u*u)*j;return [X*Math.cos(a)-Y*Math.sin(a),X*Math.sin(a)+Y*Math.cos(a),z+r*((1.57-b*.95)*u+.13*Math.sin(u*Math.PI)-.04*Math.abs(j)*(1-u))]}
+for(let k=0;k<5;k++)for(let j of [-1,1])face([pt(k,0),pt(k,j),pt(k+1,j),pt(k+1,0)],tint(j===1?'#39994a':'#207b50',.82+.10*k+.015*i))}}
+
+if(!under){tube(.008,.03,.264,.29,['#753d2f','#984831','#bd5e39']);tube(.03,.099,.29,.312,['#b75531','#d97848','#ef9c62']);tube(.084,.108,.32,.32,['#cb653e','#f2965f','#ffba77']);tube(.108,.117,.303,.30,soil)
+for(let i=0;i<17;i++){let a=i*2.41,r=.225+.049*Math.sin(i*7);ball(r*Math.cos(a),r*Math.sin(a),.119,.014,.010,.006,a,i%3?green:tan)}}
 else{
 for(let j=0;j<3;j++){let a=.29-j*.096,b=a-.095;face([[-.34,0,a],[.34,0,a],[.34,0,b],[-.34,0,b]],['#bb8053','#a56942','#805135'][j])}
 face([[-.34,0,.29],[.34,0,.29],[.34,-.18,.29],[-.34,-.18,.29]],'#649d44')
+for(let i=0;i<32;i++){let x=.312*Math.sin(i*62.12),z=.022+.24*((i*.618)%1);face([[x,.002,z],[x+.01,.002,z+.005],[x+.018,.002,z],[x+.009,.002,z-.006]],i%2?'#d79a60':'#814531')}
+for(let i=0;i<15;i++){let x=-.325+i*.046;face([[x,.006,.285],[x+.048,.006,.285],[x+.048,.006,.267],[x+.022,.006,.257+.009*Math.cos(i)],[x,.006,.268]],i%2?'#77b840':'#92cb4b')}
 let H=.31+(L?L*.045:0)
 if(crop===2||L){tube(.28,H,.012,.009,green);for(let i=0;i<2+L;i++){let a=i*2.55;leaf(.095*Math.cos(a),.095*Math.sin(a),H-.024*i,a,.106)}}
 if(crop===3&&L<3){ball(0,.056,.18,.077,.05,.046,.1,tan);ball(.03,.101,.19,.01,.01,.009,0,soil)}
@@ -153,6 +211,8 @@ if(L>=(crop===2?1:2))for(let i=-1;i<=1;i++){
 let x=i*.202,z=i?.144:.093
 stick(0,.015,.28,x,.075,z,.009,crop===2?'#f0c19a':'#f3e594')
 if(L>=3){let R=(L===3?.047:.083)*grow;ball(x,.082,z,R*(crop===2?.76:1.08),R*.73,R*(crop===2?1.12:.81),0,crop===2?purple:tan)
+if(crop===2){for(let j of [-1,1])stick(x,.084,z+j*R*.86,x+.023*j,.087,z+j*R*1.29,.008,'#943052')
+for(let j of [-1,0,1])stick(x-.018,.083+R*.72,z+.028*j,x+.005,.083+R*.72,z+.028*j+.004,.002,'#f9a28b')}
 if(crop===3)for(let j of [-1,1])ball(x+j*R*.35,.082+R*.68,z+j*.012,.008,.006,.007,0,soil)}}
 }
 if(crop===0){
@@ -161,29 +221,49 @@ else{tube(.116,.225,.013,.01,green)
 for(let i=0;i<(L===1?2:6);i++){let a=i*2.42;leaf(.102*Math.cos(a),.102*Math.sin(a),.208-.011*i,a,.1)}
 if(L===2){for(let i=0;i<5;i++){let a=tau*i/5;ball(.047*Math.cos(a),.047*Math.sin(a),.249,.043,.028,.019,a,gold)}ball(0,0,.263,.021,.021,.018,0,soil)}
 if(L>=3){let R=(L===3?.104:.177)*grow
-for(let i=0;i<24;i++)for(let j=0;j<10;j++){let pt=(u,v)=>{let a=tau*u/24,b=Math.PI*(v/10-.5);return [.04+R*1.15*Math.cos(a)*Math.cos(b),.055+R*Math.sin(a)*Math.cos(b),.123+R*(1+Math.sin(b))]};face([pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)],i%3?'#6fb943':'#206f3c')}}}}
+for(let i=0;i<64;i++)for(let j=0;j<18;j++){let pt=(u,v)=>{let b=Math.PI*(v/18-.5),a=tau*u/64+.052*Math.sin(b*11+u*.12);return [.04+R*1.12*Math.cos(a)*Math.cos(b),.055+R*Math.sin(a)*Math.cos(b),.127+R*(1+Math.sin(b))]}
+let a=(i+.5)*tau/64,b=Math.PI*((j+.5)/18-.5),light=Math.max(0,Math.sin(b)*.75+Math.sin(a-.7)*Math.cos(b)*.66)
+face([pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)],tint(['#196632','#1b733d','#4c9a36','#8bc948','#9fce49','#93cb4e','#70b442','#35823c'][i%8],.77+.44*light+.12*Math.sin(b)))}
+let top=.127+R*2
+stick(.04,.055,top,.014,.057,top+.042,.01,'#397039');leaf(-.026,.052,top+.038,3.1,.046)
+for(let i=0;i<2;i++)leaf(-.141,-.034,.143,2.3+i,.122)}}}
+
 if(crop===1){crown(.117,L?.31:.15)
 if(L>=2){tube(.14,.33,.023,.02,green)
 if(L===2){for(let i=0;i<16;i++){let a=i*2.4;ball(.047*Math.cos(a),.047*Math.sin(a),.306+i*.008,.035,.032,.034,a,['#6b348b','#a366bf','#dfade9'])}}
 else{let R=(L===3?.091:.132)*grow,Z=.292+R*.78;ball(0,0,Z,R,R,R*1.28,0,L===3?green:gold)
-for(let j=-2;j<=2;j++)for(let i=0;i<9;i++){let a=tau*(i+.5*(j&1))/9,r=R*(.99-.058*j*j);ball(r*Math.cos(a),r*Math.sin(a),Z+j*R*.41,.026,.026,.032,a,L===3?green:gold)}
+for(let j=-3;j<=3;j++)for(let i=0;i<10;i++){let a=tau*(i+.5*(j&1))/10
+function skin(da,dz,extra){let h=j*.32+dz,r=R*(Math.sqrt(Math.max(.01,1-(h/1.28)**2))+extra);return [r*Math.cos(a+da),r*Math.sin(a+da),Z+h*R]}
+let pts=[skin(0,.31,.01),skin(.309,0,.01),skin(0,-.31,.01),skin(-.309,0,.01)],mid=skin(0,0,.092)
+for(let k=0;k<4;k++)face([pts[k],pts[(k+1)%4],mid],tint(L===3?'#89b737':'#ffb51d',[1.06,.78,.86,1.16][k]+j*.025+.07*Math.sin(a)))
+face([skin(-.075,.02,.092),skin(.075,.02,.092),skin(0,-.07,.092)],L===3?'#45682c':'#ac5f17')}
+
 crown(Z+R*1.12,.127)}}}
 
-enlarge(faces);faces.sort((a,b)=>b[0]-a[0]);for(let [,pts,color] of faces){g.beginPath();for(let [x,y] of pts)g.lineTo(x,y);g.closePath();g.fillStyle=g.strokeStyle=color;g.lineWidth=.65;g.fill();g.stroke()}}
-let prev=-100
-function frame(t){requestAnimationFrame(frame);if(t-prev<33)return;prev=t
-let w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;if(c.width!==w||c.height!==h){c.width=w;c.height=h}g.clearRect(0,0,w,h)
+enlarge(faces)
+if(!ar){let bottom=-1,x0=Infinity,x1=-Infinity
+for(let [,pts] of faces)for(let [x,y] of pts){bottom=Math.max(bottom,y);x0=Math.min(x0,x);x1=Math.max(x1,x)}
+g.save();g.translate((x0+x1)/2,bottom-3);g.scale(Math.max(1,(x1-x0)*.63),13);let grad=g.createRadialGradient(0,0,0,0,0,1);grad.addColorStop(0,'#2b483857');grad.addColorStop(1,'#28463500');g.fillStyle=grad;g.fillRect(-1,-1,2,2);g.restore()}
+faces.sort((a,b)=>b[0]-a[0]);for(let [,pts,color] of faces){g.beginPath();for(let [x,y] of pts)g.lineTo(x,y);g.closePath();g.fillStyle=g.strokeStyle=color;g.lineWidth=.54;g.fill();g.stroke()}}
+let renderedKey=null,prev=-100
+function frame(t){requestAnimationFrame(frame);if(t-prev<40)return;prev=t
+let w=c.clientWidth,h=c.clientHeight;if(!w||!h)return
+let key=[w,h,crop,level,angle,pitch,zoom,stamp].join('|')
+if(!ar&&t-stamp>680&&renderedKey===key)return
+renderedKey=ar||t-stamp<=680?null:key
+let dpi=Math.min(2,window.devicePixelRatio||1);if(c.width!==Math.round(w*dpi)||c.height!==Math.round(h*dpi)){c.width=Math.round(w*dpi);c.height=Math.round(h*dpi)}g.setTransform(dpi,0,0,dpi,0,0);g.clearRect(0,0,w,h)
 if(ar){if(!v.videoWidth||v.readyState<2)return;let scale=Math.max(w/v.videoWidth,h/v.videoHeight);g.drawImage(v,(w-v.videoWidth*scale)/2,(h-v.videoHeight*scale)/2,v.videoWidth*scale,v.videoHeight*scale)
-let W=200,H=Math.round(W*h/w);if(buf.width!==W||buf.height!==H){buf.width=W;buf.height=H}bg.drawImage(c,0,0,W,H)
+let W=224,H=Math.round(W*h/w);if(buf.width!==W||buf.height!==H){buf.width=W;buf.height=H}bg.drawImage(c,0,0,W,H)
 let p=track(bg.getImageData(0,0,W,H).data,W,H),old=!!pose
-if(p){if(p.id===pending)hits++;else{pending=p.id;hits=1}
-if(hits<3)p=null;else if(crop!==p.id){pose=null;choose(p.id);old=false}
+if(p){if(p.id===pending)hits++;else{pending=p.id;hits=1;stableAt=t}
+if(hits<4||t-stableAt<(pose&&crop!==p.id?720:260))p=null;else if(crop!==p.id){pose=null;choose(p.id);old=false}
 }else{pending=-1;hits=0}
 let keep=!p&&pose&&t-lastSeen<3000;if(p)lastSeen=t
 pose=keep?pose:p&&pose?p.map((a,i)=>a.map((b,j)=>.55*b+.45*pose[i][j])):p
-if(old!==!!pose){ui();lockUI()}$('state').textContent=keep?'暫留 '+Math.ceil((3000-t+lastSeen)/1000)+' 秒・可按固定':pose? crops[crop][0]+'卡已鎖定':'請對準一張蔬果卡';if(pose)model(lens(pose,w,h),t)}else model(lens(null,w,h),t)}
+if(old!==!!pose){ui();lockUI()}$('state').textContent=pending>=0&&pending!==crop&&!p?'確認'+crops[pending][0]+'中…':keep?'暫留 '+Math.ceil((3000-t+lastSeen)/1000)+' 秒・可按固定':pose? crops[crop][0]+'卡已鎖定':'請對準蔬果插圖';if(pose)model(lens(pose,w,h),t)}else model(lens(null,w,h),t)}
 ui();requestAnimationFrame(frame)
-if(location.hash==='#check') (async()=>{let results=[];for(let i=0;i<4;i++){let im=new Image();im.src='crop'+i+'.svg';await im.decode();for(let rad of [0,.27]){buf.width=200;buf.height=200;bg.save();bg.translate(100,100);bg.rotate(rad);bg.drawImage(im,-75,-68,150,136);bg.restore();results.push(track(bg.getImageData(0,0,200,200).data,200,200)?.id??'X')}}$('help').textContent='圖卡檢查 '+results.join(' ')})()
+
 </script></html>
+
 
 
