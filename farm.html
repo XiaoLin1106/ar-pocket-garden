@@ -1,0 +1,133 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小小農夫｜蔬果探險</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f5ea;color:#183f35;font:16px/1.55 system-ui}main{max-width:760px;margin:auto;padding:14px}header,nav,section{display:flex;align-items:center;justify-content:space-between;gap:8px}h1{font-size:24px;margin:4px 0}small,a{color:#496958}button{font:inherit;font-weight:600;color:inherit;border:0;padding:10px 12px;border-radius:14px;background:#e1eadf;touch-action:manipulation;cursor:pointer;min-height:44px}button:disabled{opacity:.45}nav button{flex:1}#cam{background:#175340;color:white}figure{margin:12px 0;position:relative;border-radius:24px;overflow:hidden;background:linear-gradient(#c8e5e3,#f6efcb 70%,#abc796 70%)}canvas{display:block;width:100%;height:clamp(260px,46svh,530px);touch-action:none}label{position:absolute;top:12px;left:12px;color:white;background:#163e37db;padding:5px 12px;border-radius:20px;font-size:13px;pointer-events:none}#water{background:#bce3f4}#sun{background:#ffdc86}p{margin:9px 0}b{font-size:20px}#dots{letter-spacing:3px;color:#498358}dialog{border:0;text-align:center;color:inherit;max-width:100vw;padding:4px}dialog::backdrop{background:white}dialog img{display:block;width:min(92vw,76svh);margin:auto}footer{margin-top:15px;display:flex;justify-content:space-between;align-items:center}#qr{width:200px}summary{cursor:pointer} @media(max-width:385px){button{font-size:14px;padding:9px}main{padding:10px}}
+[hidden]{display:none!important}#tabs{margin-top:9px;gap:5px}#tabs button{padding:6px 0;font-size:15px;background:white;border:1px solid #bed0b8}#tabs button[aria-pressed=true]{background:#ffe195;border-color:#e4ac45}canvas{height:clamp(215px,35svh,420px)}#help{font-size:14px;color:#496958}#fact{min-height:48px}#answer{font-weight:bold}dialog img{width:min(90vw,70svh)}dialog nav{margin-bottom:8px}dialog button{white-space:nowrap}#stage{font-size:18px}#dots{font-size:12px}#reset{padding:6px;font-size:14px}body{background:#fff8e9}#quiz{padding:10px;background:#fff0c2;border-radius:14px}#quiz nav{margin-top:7px}#quiz button{background:white}#score{font-weight:bold;color:#904417}figure{margin:9px 0} @media(max-width:370px){#dots{letter-spacing:0}#stage{font-size:16px}nav{gap:4px}nav button{padding:7px 3px}}
+</style>
+<main><header><h1>小小農夫</h1><small id="score">收成貼紙 0 / 4</small></header>
+<nav><button id="cam">啟動 AR</button><button id="card">展示圖卡</button><button id="sound">音效關</button></nav>
+<nav id="tabs"><button onclick="choose(0)"></button><button onclick="choose(1)"></button><button onclick="choose(2)"></button><button onclick="choose(3)"></button></nav><figure><canvas id="c"></canvas><label id="state">預覽・左右滑動旋轉</label></figure>
+<section><b id="stage"></b><span id="dots"></span><button id="reset">重新種植</button></section>
+<p id="fact"></p><div id="quiz" hidden>收成猜一猜！我們吃的是哪個部位？<nav><button onclick="quiz(0)">果實</button><button onclick="quiz(1)">根</button><button onclick="quiz(2)">莖</button></nav><div id="answer" role="status"></div></div><nav id="actions"><button id="water">澆水</button><button id="sun">日照</button></nav>
+<p id="help">先選蔬果，澆水、日照各一次就長大一步！電腦按「展示圖卡」，手機按「啟動 AR」就能掃卡。
+<footer><details><summary>手機掃碼開啟</summary><img id="qr" src="FarmQR.png"></details><a href="cards.html">列印四張卡</a><a href="garden.html">種花</a></footer>
+<dialog id="target"><img id="art" alt="蔬果卡"><nav><button onclick="showCard(cardNo+3)">上一張</button><b id="cardName"></b><button onclick="showCard(cardNo+1)">下一張</button></nav><form method="dialog"><button>回農場</button></form></dialog>
+<video hidden playsinline muted></video></main>
+<script>
+const $=id=>document.getElementById(id),c=$('c'),g=c.getContext('2d'),v=document.querySelector('video'),buf=document.createElement('canvas'),bg=buf.getContext('2d',{willReadFrequently:true})
+let level=0,water=false,sun=false,ar=false,pose=null,angle=.35,last=0,ac,enabled=false,stamp=-5000,seq=0
+const crops=[
+['西瓜',['播下種子','小苗探頭','瓜藤開花','小瓜長大','西瓜成熟'],['黑黑的種子藏著一株小苗。','嫩葉伸出來，瓜藤會沿地面爬。','找找黃色小花。雌花授粉後，花下的小瓜會長大。','綠色的小瓜躺在地上，瓜皮出現了條紋。','切開西瓜，紅色果肉裡還能找到種子！'],0,'西瓜是由雌花的子房長成的果實。'],
+['鳳梨',['種下冠芽','葉子展開','小花聚集','結出青果','鳳梨成熟'],['鳳梨頭頂的一叢葉子叫冠芽，可以拿來種。','尖尖的葉子一圈圈往外長。','中間冒出一串小花，試著找出紫色的花。','許多小果實慢慢合在一起，上面冒出新冠芽。','摸摸看圖卡，一格一格的果眼是小花留下的痕跡。'],0,'鳳梨是許多小果實合在一起的聚花果。'],
+['地瓜',['種下藤苗','長出新根','藤葉伸展','根部膨大','採收地瓜'],['剪下一段地瓜藤，把莖節種進土裡。','看土壤剖面，細根從埋進土裡的莖節長出來。','葉片製造糖，養分會送往地下。','有些根開始儲存養分，變得胖胖的。','藏在地下的紫紅色地瓜，可以挖出來了！'],1,'地瓜是儲存養分的塊根。'],
+['馬鈴薯',['種下種薯','芽眼發芽','長出地下莖','莖端膨大','採收薯塊'],['種薯上凹凹的小點叫芽眼，新芽會從這裡長出來。','新芽穿過泥土，長出綠葉。','看看土裡，地下莖正往兩邊伸長。','地下莖的末端逐漸變胖，形成小薯塊。','找找金黃色薯塊上的小芽眼。'],2,'馬鈴薯是地下莖膨大形成的塊莖。']]
+let crop=0,levels=crops.map(()=>[0,false,false]),badges=[false,false,false,false],pending=-1,hits=0,cardNo=0
+function choose(i){
+ levels[crop]=[level,water,sun];crop=i;[level,water,sun]=levels[i];stamp=-5000;$('answer').textContent='';ui()
+}
+function showCard(i){cardNo=(i+4)%4;$('art').src='crop'+cardNo+'.svg';$('art').alt=crops[cardNo][0];$('cardName').textContent=crops[cardNo][0]+' '+(cardNo+1)+'/4'}
+function quiz(i){let ok=i===crops[crop][3];if(ok){badges[crop]=true;ping(760);ui()}$('answer').textContent=ok?'答對了！'+crops[crop][4]:'再猜一次！'+['瓜藤上開花，後來結了瓜。','一朵朵小花，最後合成一顆鳳梨。','它由細根慢慢變胖。','芽眼能發芽，這是莖的特徵。'][crop]}
+function ui(){
+let [name,names,facts]=crops[crop]
+$('stage').textContent=name+'・'+names[level];$('dots').textContent='●'.repeat(level+1)+'○'.repeat(4-level)
+$('fact').textContent=facts[level];$('score').textContent='收成貼紙 '+badges.filter(Boolean).length+' / 4'
+$('quiz').hidden=level!==4;$('actions').hidden=level===4
+$('tabs').querySelectorAll('button').forEach((b,i)=>{b.disabled=ar;b.setAttribute('aria-pressed',i===crop);b.textContent=(badges[i]?'★ ':'')+crops[i][0]})
+for(let [id,on,word] of [['water',water,'💧 澆水'],['sun',sun,'☀️ 日照']]){let b=$(id);b.disabled=level===4||on||ar&&!pose;b.textContent=word+(on?' ✓':'')}
+}
+function readCard(data,w,h,p){
+let map=project(p,w,h),vals=[]
+for(let i=0;i<4;i++){let sum=0
+for(let dx of [-16,0,16])for(let dy of [-15,0,15]){let [x,y]=map([(-170+i*114+dx)/740,-.5+dy/740,0]),k=4*(Math.floor(y)*w+Math.floor(x));sum+=(data[k]+data[k+1]+data[k+2])/27}
+vals.push(sum)}
+let sorted=vals.slice().sort((a,b)=>a-b);return sorted[1]-sorted[0]>52&&sorted[0]<140?vals.indexOf(sorted[0]):-1}
+
+function ping(freq){if(!enabled)return;let o=ac.createOscillator(),a=ac.createGain(),t=ac.currentTime;o.frequency.value=freq;o.frequency.exponentialRampToValueAtTime(freq*1.6,t+.15);a.gain.setValueAtTime(.07,t);a.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(a).connect(ac.destination);o.start();o.stop(t+.23)}
+$('sound').onclick=()=>{ac??=new (window.AudioContext||window.webkitAudioContext)();ac.resume();enabled=!enabled;$('sound').textContent=enabled?'音效開':'音效關';ping(540)}
+function care(id){if($(id).disabled)return;if(id==='water')water=true;else sun=true;if(water&&sun){level++;water=sun=false;stamp=performance.now()}ping(level===4?880:id==='water'?320:520);ui()}
+$('water').onclick=()=>care('water');$('sun').onclick=()=>care('sun')
+$('reset').onclick=()=>{level=0;water=sun=false;$('answer').textContent='';stamp=-5000;ui()}
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);last=e.clientX};c.onpointermove=e=>{if(!ar&&c.hasPointerCapture(e.pointerId)){angle+=(e.clientX-last)*.018;last=e.clientX}}
+function stop(){seq++;pending=-1;hits=0;v.srcObject?.getTracks().forEach(t=>t.stop());v.srcObject=null;ar=false;pose=null;$('cam').textContent='啟動 AR';$('state').textContent='預覽・左右滑動旋轉';$('help').textContent='每階段各點一次澆水和日照，代表經過一段時間。實際生長需求會隨植物種類改變。';ui()}
+window.addEventListener('pagehide',stop)
+$('card').onclick=()=>{stop();showCard(crop);$('target').showModal()}
+$('cam').onclick=async()=>{if(ar)return stop();let id=++seq;try{
+$('state').textContent='請允許使用相機';let stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});if(id!==seq){stream.getTracks().forEach(t=>t.stop());return}v.srcObject=stream;await v.play();if(id!==seq)return;ar=true;$('cam').textContent='停止 AR';$('help').textContent='一次只掃一張，四角和黑色記號都要入鏡。換卡就能接著種，收成後答題拿貼紙！';ui()
+}catch(e){if(id===seq){stop();$('help').textContent='請在 iPhone Safari 允許相機權限，再重新啟動 AR。'}}}
+function track(data,w,h){
+let m=new Uint8Array(w*h),q=new Int32Array(w*h),p=[],groups=[[],[],[],[],[]]
+for(let i=0;i<m.length;i++){let r=data[i*4],g=data[i*4+1],b=data[i*4+2];m[i]=r>110&&b>100&&Math.min(r,b)>g*1.36+20&&Math.min(r,b)>.52*Math.max(r,b)?4:r>105&&r>g*1.4+14&&r>b*1.45?1:g>80&&g>r*1.26+15&&g>b*1.14+10?2:b>105&&b>r*1.4+15&&b>g*1.24+10?3:0}
+for(let i=0;i<m.length;i++){let k=m[i];if(!k)continue;let l=w,r=0,u=h,d=0,a=0,z=1,X=0,Y=0;m[i]=0;q[0]=i
+while(a<z){let j=q[a++],x=j%w,y=j/w|0;X+=x;Y+=y;l=Math.min(l,x);r=Math.max(r,x);u=Math.min(u,y);d=Math.max(d,y)
+for(let t of [j-w,j+w,x?j-1:-1,x<w-1?j+1:-1])if(m[t]===k){m[t]=0;q[z++]=t}}
+let ratio=(r-l+1)/(d-u+1)
+if(z>11&&ratio>.35&&ratio<2.8&&z>.47*(r-l+1)*(d-u+1))groups[k].push([(X/z+.5)/w,(Y/z+.5)/h,z])}
+let sets=groups.slice(1).map(a=>a.sort((u,v)=>v[2]-u[2]).slice(0,3)),best=null,max=0
+for(let r of sets[0])for(let g of sets[1])for(let b of sets[2])for(let m of sets[3]){
+let pts=[r,g,b,m],A=pts.map(a=>a[2]),area=0,valid=true
+if(Math.min(...A)<Math.max(...A)*.16)continue
+for(let i=0;i<4;i++){let [x,y]=pts[i],[a,b]=pts[(i+1)%4],[j,k]=pts[(i+2)%4];let cross=(a-x)*(k-y)-(b-y)*(j-x);if(cross<.009)valid=false;area+=cross*.25*w*h}
+if(!valid||area<=max||A.some(a=>a/area<.014||a/area>.19))continue
+let q=pts.map(a=>a.slice(0,2)),id=readCard(data,w,h,q);if(id>=0){q.id=id;best=q;max=area}}
+return best}
+// Perspective mapping from a unit square. Estimate height axis from the two plane directions.
+function project(p,w,h){
+let f=Math.max(w,h)*1.1,pts=p.map(([x,y])=>[(x-.5)*w/f,(y-.5)*h/f])
+let [[a,b],[c,d],[e,j],[k,l]]=pts,D=(c-e)*(l-j)-(k-e)*(d-j),U=a-c+e-k,V=b-d+j-l
+let s=(U*(l-j)-V*(k-e))/D,t=((c-e)*V-(d-j)*U)/D
+let X=[c*(1+s)-a,d*(1+s)-b,s],Y=[k*(1+t)-a,l*(1+t)-b,t],Z=[X[2]*Y[1]-X[1]*Y[2],X[0]*Y[2]-X[2]*Y[0],X[1]*Y[0]-X[0]*Y[1]].map(n=>n/Math.sqrt(Math.hypot(...X)*Math.hypot(...Y)))
+return ([x,y,z])=>{x+=.5;y+=.5;let den=Math.max(.2,1+s*x+t*y+Z[2]*z);return [w/2+f*(a+X[0]*x+Y[0]*y+Z[0]*z)/den,h/2+f*(b+X[1]*x+Y[1]*y+Z[1]*z)/den,den]}}
+function model(proj,t){
+let faces=[],tau=Math.PI*2
+function face(points,color){let pts=points.map(proj);faces.push([pts.reduce((sum,p)=>sum+p[2],0)/pts.length,pts,color])}
+function ring(x,y,z,r,i,N=20){let a=tau*i/N;return [x+r*Math.cos(a),y+r*Math.sin(a),z]}
+function tube(z,h,r,R,colors){for(let i=0;i<20;i++)face([ring(0,0,z,r,i),ring(0,0,z,r,i+1),ring(0,0,h,R,i+1),ring(0,0,h,R,i)],colors[Math.floor((1+Math.cos(i*tau/20))*1.49)]);face(Array.from({length:20},(_,i)=>ring(0,0,h,R,i)),colors[1])}
+function ball(x,y,z,rx,ry,rz,angle,col){function pt(i,j){let a=i*tau/10,b=j*Math.PI/5-Math.PI/2,u=rx*Math.cos(a)*Math.cos(b),v=ry*Math.sin(a)*Math.cos(b);return [x+u*Math.cos(angle)-v*Math.sin(angle),y+u*Math.sin(angle)+v*Math.cos(angle),z+rz*Math.sin(b)]}
+for(let i=0;i<10;i++)for(let j=0;j<5;j++)face([pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)],col[j<2?0:j===4?2:1])}
+let L=level,under=crop>=2,green=['#145943','#399449','#84c854'],gold=['#ad6218','#e09824','#ffcf49'],soil=['#623b27','#925735','#ad7140'],purple=['#762846','#af4260','#d47275'],tan=['#a66732','#d9a75d','#f7d187'],dark=['#123e31','#175234','#21693c'],K=Math.min(1,Math.max(0,(t-stamp)/600)),grow=.76+.24*K
+function leaf(x,y,z,a,r){ball(x,y,z,r,r*.48,.017,a,green)}
+function stick(x,y,z,X,Y,Z,r,col){let a=Math.atan2(Y-y,X-x),u=r*Math.cos(a+1.57),v=r*Math.sin(a+1.57);face([[x+u,y+v,z],[x-u,y-v,z],[X-u,Y-v,Z],[X+u,Y+v,Z]],col);face([[x,y,z+r],[x,y,z-r],[X,Y,Z-r],[X,Y,Z+r]],col)}
+function crown(z,r){for(let i=0;i<10;i++){let a=i*tau/10,b=i%2?.62:1,tip=[r*b*Math.cos(a),r*b*Math.sin(a),z+r*(1.35-b*.85)];for(let s of [-1,1])face([[0,0,z],[r*.39*Math.cos(a+s*.44),r*.39*Math.sin(a+s*.44),z+.04],tip],s===1?'#348945':'#6bb442')}}
+if(!under){tube(.01,.10,.28,.31,soil);tube(.10,.116,.312,.312,green)}
+else{
+for(let j=0;j<3;j++){let a=.29-j*.096,b=a-.095;face([[-.34,0,a],[.34,0,a],[.34,0,b],[-.34,0,b]],['#bb8053','#a56942','#805135'][j])}
+face([[-.34,0,.29],[.34,0,.29],[.34,-.18,.29],[-.34,-.18,.29]],'#649d44')
+let H=.31+(L?L*.045:0)
+if(crop===2||L){tube(.28,H,.012,.009,green);for(let i=0;i<2+L;i++){let a=i*2.55;leaf(.095*Math.cos(a),.095*Math.sin(a),H-.024*i,a,.106)}}
+if(crop===3&&L<3){ball(0,.056,.18,.077,.05,.046,.1,tan);ball(.03,.101,.19,.01,.01,.009,0,soil)}
+if(crop===3&&L===1)stick(0,.05,.18,0,.01,.3,.01,'#edda8b')
+if(L>=(crop===2?1:2))for(let i=-1;i<=1;i++){
+let x=i*.202,z=i?.144:.093
+stick(0,.015,.28,x,.075,z,.009,crop===2?'#f0c19a':'#f3e594')
+if(L>=3){let R=(L===3?.047:.083)*grow;ball(x,.082,z,R*(crop===2?.76:1.08),R*.73,R*(crop===2?1.12:.81),0,crop===2?purple:tan)
+if(crop===3)for(let j of [-1,1])ball(x+j*R*.35,.082+R*.68,z+j*.012,.008,.006,.007,0,soil)}}
+}
+if(crop===0){
+if(!L)ball(0,0,.14,.05,.026,.022,0,dark)
+else{tube(.116,.225,.013,.01,green)
+for(let i=0;i<(L===1?2:6);i++){let a=i*2.42;leaf(.102*Math.cos(a),.102*Math.sin(a),.208-.011*i,a,.1)}
+if(L===2){for(let i=0;i<5;i++){let a=tau*i/5;ball(.047*Math.cos(a),.047*Math.sin(a),.249,.043,.028,.019,a,gold)}ball(0,0,.263,.021,.021,.018,0,soil)}
+if(L>=3){let R=(L===3?.104:.177)*grow
+for(let i=0;i<24;i++)for(let j=0;j<10;j++){let pt=(u,v)=>{let a=tau*u/24,b=Math.PI*(v/10-.5);return [.04+R*1.15*Math.cos(a)*Math.cos(b),.055+R*Math.sin(a)*Math.cos(b),.123+R*(1+Math.sin(b))]};face([pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)],i%3?'#6fb943':'#206f3c')}}}}
+if(crop===1){crown(.117,L?.31:.15)
+if(L>=2){tube(.14,.33,.023,.02,green)
+if(L===2){for(let i=0;i<16;i++){let a=i*2.4;ball(.047*Math.cos(a),.047*Math.sin(a),.306+i*.008,.035,.032,.034,a,['#6b348b','#a366bf','#dfade9'])}}
+else{let R=(L===3?.091:.132)*grow,Z=.292+R*.78;ball(0,0,Z,R,R,R*1.28,0,L===3?green:gold)
+for(let j=-2;j<=2;j++)for(let i=0;i<9;i++){let a=tau*(i+.5*(j&1))/9,r=R*(.99-.058*j*j);ball(r*Math.cos(a),r*Math.sin(a),Z+j*R*.41,.026,.026,.032,a,L===3?green:gold)}
+crown(Z+R*1.12,.127)}}}
+
+faces.sort((a,b)=>b[0]-a[0]);for(let [,pts,color] of faces){g.beginPath();for(let [x,y] of pts)g.lineTo(x,y);g.closePath();g.fillStyle=g.strokeStyle=color;g.lineWidth=.65;g.fill();g.stroke()}}
+let prev=-100
+function frame(t){requestAnimationFrame(frame);if(t-prev<33)return;prev=t
+let w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;if(c.width!==w||c.height!==h){c.width=w;c.height=h}g.clearRect(0,0,w,h)
+if(ar){if(!v.videoWidth||v.readyState<2)return;let scale=Math.max(w/v.videoWidth,h/v.videoHeight);g.drawImage(v,(w-v.videoWidth*scale)/2,(h-v.videoHeight*scale)/2,v.videoWidth*scale,v.videoHeight*scale)
+let W=200,H=Math.round(W*h/w);if(buf.width!==W||buf.height!==H){buf.width=W;buf.height=H}bg.drawImage(c,0,0,W,H)
+let p=track(bg.getImageData(0,0,W,H).data,W,H),old=!!pose
+if(p){if(p.id===pending)hits++;else{pending=p.id;hits=1}
+if(hits<3)p=null;else if(crop!==p.id){pose=null;choose(p.id);old=false}
+}else{pending=-1;hits=0}
+pose=p&&pose?p.map((a,i)=>a.map((b,j)=>.55*b+.45*pose[i][j])):p
+if(old!==!!pose)ui();$('state').textContent=pose? crops[crop][0]+'卡已鎖定':'請對準一張蔬果卡';if(pose)model(project(pose,w,h),t)}
+else{let S=Math.min(w*1.05,h*.89),a=crop>=2?Math.sin(angle)*.48:angle;model(([x,y,z])=>{let X=x*Math.cos(a)-y*Math.sin(a),Y=y*Math.cos(a)+x*Math.sin(a);return [w/2+S*X,h*.795+S*(Y*.48-z*.87),2-Y*.87-z*.48]},t)}}
+ui();requestAnimationFrame(frame)
+if(location.hash==='#check') (async()=>{let results=[];for(let i=0;i<4;i++){let im=new Image();im.src='crop'+i+'.svg';await im.decode();for(let rad of [0,.27]){buf.width=200;buf.height=200;bg.save();bg.translate(100,100);bg.rotate(rad);bg.drawImage(im,-75,-68,150,136);bg.restore();results.push(track(bg.getImageData(0,0,200,200).data,200,200)?.id??'X')}}$('help').textContent='圖卡檢查 '+results.join(' ')})()
+</script></html>
