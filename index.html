@@ -1,0 +1,62 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AR 口袋花園</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f5eb;color:#163e36;font:16px/1.6 system-ui}main{max-width:840px;margin:auto;padding:16px}header,nav,section{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,section{justify-content:space-between}h1{font-size:25px;margin:6px 0}small{color:#667769}button,a{font:inherit;font-weight:600;border:none;border-radius:25px;padding:10px 16px;background:#dce8dc;color:inherit;cursor:pointer;text-decoration:none}button:disabled{opacity:.5}#start,#water{background:#145644;color:white}figure{margin:12px 0;position:relative;background:#d7e6d8;border-radius:20px;overflow:hidden}canvas{width:100%;height:min(52vh,490px);display:block;cursor:pointer}label{position:absolute;left:14px;top:14px;color:white;background:#12362de0;border-radius:16px;padding:4px 12px;font-size:14px;pointer-events:none}section{padding:10px 0}b{font-size:20px}details{border-top:1px solid #cbd4c7;margin-top:16px;padding-top:12px}summary{cursor:pointer;font-weight:bold}p{margin:8px 0}#hint{font-size:15px} @media(max-width:500px){button,a{padding:8px 12px}canvas{height:42vh}}
+button{touch-action:manipulation;min-height:44px}#water{min-width:92px}dialog{border:0;text-align:center;border-radius:20px;color:inherit}dialog::backdrop{background:#fff}dialog div{width:min(60vw,48vh);aspect-ratio:1;background:#00ed24;border-radius:50%;margin:36px auto}progress{display:block;width:100%;height:8px;accent-color:#267653} @media(max-width:560px){main{padding:10px 12px 28px}h1{font-size:21px}main>nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}button{padding:9px;font-size:15px}canvas{height:clamp(235px,47svh,510px)}figure{margin:8px 0}section{padding:6px 0}#hint{color:#536964;font-size:14px}section nav{gap:5px}}
+</style>
+<main><header><h1>🌱 AR 口袋花園</h1><small>自然觀察課　01</small></header>
+<nav><button id="start">開啟相機</button><button id="demo">預覽模式</button><button id="card">標記卡</button></nav>
+<dialog id="target"><b>用手機對準綠色圓形</b><div></div><form method="dialog"><button>返回花園</button></form></dialog><figure><canvas id="view"></canvas><label id="statusText">預覽模式</label></figure><progress id="growth" max="5" value="1"></progress>
+<section><div><small id="count"></small><br><b id="stage"></b></div><nav><button id="reset">重新種植</button><button id="water">澆水</button></nav></section>
+<p id="fact"></p><p id="hint">預覽時可點畫面移動花盆。實際展示請開啟相機，對準電腦上的綠色標記卡。</p>
+<details><summary>手機掃碼開啟</summary><img alt="AR 花園 QR Code" width="210" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZoAAAGaAQAAAAAefbjOAAADJElEQVR4nO1cUW6jQAy1AamfcIMcZbhBj9Qz7Q2Yo+QAkeCzEsgre8xA96vZotBk3vsgE6glYiz7+XkoC92NWN1vQwQjBxzhgCMccIQDjnDAEQ444pkcwY6GmLt8bdJT3cK+UvSn3N6dgNEBjgiiGHU5NcS9Hvii566Nnqzt+spC4fICHDF5AhCRT6bYLWzBwH0rYhcsg5x2e3cBRj9xRPPPd6Z23DWkQtNWRTLg8oIcIUNiD0SJM8RLrhW/4fa+BRgdkSNafe6TrW4NhT+sq5koXJtZ9MI+LuDy13dE5DUzfFzf9OHX4hxTK0lPS2o1zrq9+wCjnziC5CuIWvuc16tj7kQyBrjc8bqO4H5itkQhA5kA4T2n8QgZ9Kv2H9AjyjIKmhmCVo3EJ9tP5o9RA2QXJefd3rcBo8OqxriGhZYOCqOSiQ1GNFE1yogI8sc9J+KwMQoKpmO2M8mQCAZ4RBkREcZaZNDvGgIimh5SEUmHLWgQEaXoEZ8sKkVI1BaUqCaJ3ShsB6KlkfieRYlf/psqGB2QIyRPuhJ0tJUKxkYwUDWKYpbzjjtupUMGPWcBMqwDUOgRpUSEWAgYhfDMYCsllSZhIiLK6jXEqaQFg3JMzweWN9bYALMsJkcMudNM3UQSsD1lrE0IqkZp+yPiRXTmpcv21ugni8qVQlTPbDni0bdXwejEiJDYN7MFg5hiHYZFr9YzB9GrjO6zJB5BmzTph8Qt7Jx3HWuXitnn6xtJQtoa4dun0hRUuQX3NvO6Yn/EUz7c/6sa8f3WmHBJRG8qUiY9W1c6Eu9Gm4eqmPkEv6mC0TFzDfIm01sPbzxzTckTDlSNsvZQhRQb6/YpQ550QbMsjFnSKk26SKlkIitUmGuUOOmq866IbZCxLx3IEQXxCHJV0prM1HhuA1DFlijQfRb2TtdiCtWsCpXKlaZL6TmyTuSxt1fB6HRHBHvb07baUi32OnDadBu7dcKB51TSO10SL3PSrilyPfvbXZo8TKsKwxP8pgpGh/Yare+y3f/JqlaAWb5+7DH+M9lTPKcKRglwhAOOcMARDjjCAUc4HueIvw46nDP0oHQXAAAAAElFTkSuQmCC"></details><details><summary>作品介紹與操作說明</summary>
+<p>自然課要觀察開花植物的生長，通常得等好幾週。學生可以輪流拿著標記卡，移動卡片觀察花盆跟著移動，再按「澆水」逐步觀察幼苗、花苞和花朵。</p>
+<p>請在電腦開啟本頁，點選「標記卡」，也可以彩色列印綠色圓形。讓綠色圓形完整入鏡，約占畫面寬度的六分之一，避開其他鮮綠物品。移走卡片時花盆會消失。</p>
+<p>程式在本機逐格尋找最大的鮮綠區域，依中心與寬度調整花盆位置及大小。相機影像不會上傳。這是二維顏色追蹤，無法辨識卡片傾斜角度。</p>
+<p>花盆、植物和標記均以程式繪製。每次澆水代表時間推進，實際生長還需要陽光、養分與適量的水。</p></details>
+<video hidden playsinline muted></video></main>
+<script>
+const el=id=>document.getElementById(id), c=el('view'),g=c.getContext('2d'),v=document.querySelector('video'),buf=document.createElement('canvas'),ctx=buf.getContext('2d',{willReadFrequently:true})
+let n=0,live=false,point=null,x=.5,y=.71,t0=0,request=0
+const names=['種子','發芽','長出新葉','形成花苞','開花'],facts=['種子吸收水分後，在合適的溫度和氧氣條件下開始萌發。','小根先向下生長，接著嫩芽從土裡冒出來。','葉片利用陽光進行光合作用，製造生長需要的養分。','枝條頂端出現花苞，外層的萼片保護著花朵。','花瓣展開了！有些花會用顏色和氣味吸引昆蟲幫忙傳粉。']
+function update(){el("growth").value=n+1;el('stage').textContent=names[n];el('count').textContent='生長階段　'+(n+1)+' / 5';el('fact').textContent=facts[n];el('water').textContent=n===4?'已開花':'澆水';el('water').disabled=n===4||live&&!point}
+el('water').onclick=()=>{if(n<4){n++;t0=performance.now();update()}}
+el('reset').onclick=()=>{n=0;t0=0;update()}
+c.onclick=e=>{if(!live){x=Math.max(.19,Math.min(.81,e.offsetX/c.clientWidth));y=Math.max(.59,Math.min(.84,e.offsetY/c.clientHeight))}}
+function stop(){el('demo').textContent='預覽模式';request++;v.srcObject?.getTracks().forEach(t=>t.stop());v.srcObject=null;live=false;point=null;el('statusText').textContent='預覽模式';el('start').textContent='開啟相機';update()}
+el('demo').onclick=()=>{stop();el('hint').textContent='預覽時可點畫面移動花盆，按澆水觀察變化。'}
+let facing='environment'
+el('card').onclick=()=>{el('demo').onclick();el('target').showModal()}
+if(typeof window!=='undefined')window.addEventListener('pagehide',stop)
+el('start').onclick=async()=>{facing=live&&facing==='environment'?'user':'environment';stop();
+if(!navigator.mediaDevices?.getUserMedia){el('hint').textContent='請用 Safari 或 Chrome 開啟 HTTPS 網址，並允許相機權限。';return}
+let id=request;el('hint').textContent='請允許瀏覽器使用相機。'
+try{let s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing}},audio:false});if(id!==request){s.getTracks().forEach(t=>t.stop());return}v.srcObject=s;await v.play();if(id!==request)return;live=true;el('start').textContent='切換鏡頭';el('demo').textContent='關閉相機';el('statusText').textContent='尋找綠色標記…';el('hint').textContent='請將綠色圓形完整放在畫面中央偏下，鎖定後按澆水。';update()}catch(e){if(id===request){stop();el('hint').textContent='相機無法啟動。請用 Safari 或 Chrome 開啟 HTTPS 網址、允許相機權限並關閉其他使用鏡頭的軟體。'}}}
+function detect(d,w,h){
+let m=new Uint8Array(w*h),q=new Int32Array(w*h),best=45,res=null
+for(let i=0;i<m.length;i++){let j=i*4;m[i]=d[j+1]>85&&d[j+1]>1.32*d[j]+14&&d[j+1]>1.2*d[j+2]+12}
+for(let i=0;i<m.length;i++)if(m[i]){
+let a=0,b=1,l=w,r=0,u=h,f=0;q[0]=i;m[i]=0
+while(a<b){let k=q[a++],X=k%w,Y=k/w|0;l=Math.min(l,X);r=Math.max(r,X);u=Math.min(u,Y);f=Math.max(f,Y)
+for(let j of [k-w,k+w,X?k-1:-1,X<w-1?k+1:-1])if(m[j]){m[j]=0;q[b++]=j}}
+let W=r-l+1,H=f-u+1
+if(b>best&&W/H>.55&&W/H<1.8&&b>.43*W*H&&W<w*.72){best=b;res=[(l+r+1)/2/w,(u+f+1)/2/h,W/w]}}
+return res}
+function oval(x,y,a,b,col,angle=0){g.fillStyle=col;g.beginPath();g.ellipse(x,y,a,b,angle,0,7);g.fill()}
+function plant(X,Y,s,t){
+g.save();g.translate(X,Y);g.scale(s,s);oval(0,35,66,10,'#20332340')
+g.fillStyle='#bc593b';g.beginPath();g.moveTo(-48,-9);g.lineTo(48,-9);g.lineTo(38,34);g.quadraticCurveTo(0,45,-38,34);g.fill();g.fillStyle='#ed9162';g.fillRect(-54,-21,108,18);oval(0,-21,54,11,'#f9aa77');oval(0,-21,47,8,'#54392c');oval(0,14,7,7,'#ffe9ae')
+if(!n)oval(0,-25,10,6,'#efcd87',-.4)
+else{g.translate(0,-22);g.rotate(.035*Math.sin(t/700));let H=[0,36,70,102,112][n];g.fillStyle='#286344';g.fillRect(-4,-H,8,H+2)
+for(let i=0;i<(n>1?2:1);i++)for(let sign of [-1,1])oval(sign*(i?16:21),-15-i*29, i?20:26,11,sign>0?'#529845':'#287249',sign*-.55)
+g.translate(0,-H);if(n===3){oval(0,0,14,20,'#ef774a');oval(0,10,15,8,'#35713b')}
+if(n===4){for(let i=0;i<10;i++){g.rotate(Math.PI/5);oval(0,-22,10,20,i%2?'#ffaf26':'#ffdb57')}oval(0,0,17,17,'#794322');oval(-4,-4,9,8,'#a15c30')}}
+g.restore();if(t0&&t-t0<600)for(let i=-2;i<=2;i++)oval(X+i*12*s,Y+s*(-140+(t-t0)*.18+8*(i%2)),3*s,6*s,'#51b8f5')}
+function frame(t){let w=c.clientWidth,h=c.clientHeight;if(c.width!==w||c.height!==h){c.width=w;c.height=h}g.clearRect(0,0,w,h)
+if(live&&v.videoWidth){let z=Math.max(w/v.videoWidth,h/v.videoHeight);g.drawImage(v,(w-v.videoWidth*z)/2,(h-v.videoHeight*z)/2,v.videoWidth*z,v.videoHeight*z)
+if(buf.width!==160||buf.height!==Math.round(160*h/w)){buf.width=160;buf.height=Math.round(160*h/w)}ctx.drawImage(c,0,0,160,buf.height);let p=detect(ctx.getImageData(0,0,160,buf.height).data,160,buf.height)
+point=p&&point?p.map((val,i)=>point[i]*.45+val*.55):p;el('statusText').textContent=point?'已鎖定標記':'尋找綠色標記…';el('water').disabled=!point||n===4
+if(point)plant(point[0]*w,point[1]*h,Math.min(h/260,Math.max(.55,point[2]*w/92)),t)}
+else{g.fillStyle='#b6cfb6';g.fillRect(0,h*.71,w,h);oval(w*.76,h*.24,35,35,'#fff1bb');plant(w*x,h*y,Math.min(w/225,h/315),t)}
+requestAnimationFrame(frame)}
+update();requestAnimationFrame(frame)
+</script></html>
