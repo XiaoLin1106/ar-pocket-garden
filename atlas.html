@@ -18,6 +18,7 @@ figure{margin:9px 0;isolation:isolate}figure canvas{height:clamp(320px,53svh,610
 #paper:after{top:auto;bottom:-6px}#paper[hidden],#readbar[hidden],.reading #views,.reading #tools,.reading #guide,.reading #earth,.reading #stageRow,.reading #actions,.reading #quiz,.reading #fact,.reading #tabs{display:none!important}
 #actual{width:100%;height:145px;object-fit:contain}#arTitle{font-size:25px;font-weight:bold;color:var(--ink)}#arText{font-size:19px}#byline{font:13px system-ui}#readbar{margin:12px 0}#holdRead{background:#185844;color:white}#folio #portrait{width:100%;height:clamp(95px,20svh,180px);mix-blend-mode:normal;object-fit:contain;margin:8px auto 3px}#credit{font-size:13px;text-align:center}#folio article{max-height:83svh}#folio h3{margin-top:10px}#folio p{margin:4px 0}#folio h2{font-size:25px}#folio section{align-items:center;flex-wrap:wrap}#folio #family{font-size:15px}#state,#wide{z-index:2}#art{width:min(87vw,63svh)}#target nav{margin:6px auto;max-width:520px}#target [aria-pressed=true]{background:#214e44;color:white}#target b{font-size:16px}
 #readbar{display:grid;grid-template-columns:1fr 1.45fr 1fr 2fr 2fr;gap:4px}#readbar button{padding:8px 0;font-size:clamp(13px,3.7vw,17px);min-height:44px}#smPaper,#lgPaper{font-size:21px!important}</style>
+<!-- 頁面主要介面：標題、操作按鈕與圖鑑內容 -->
 <main><header><h1>小小農夫 <small>· 蔬果圖鑑</small></h1><small id="score">收成貼紙 0 / 4</small></header>
 <nav><button id="cam">啟動 AR</button><button id="card">展示圖卡</button><button id="book">圖鑑預覽</button><button id="sound">音效關</button></nav>
 <nav id="tabs"><button onclick="choose(0)"></button><button onclick="choose(1)"></button><button onclick="choose(2)"></button><button onclick="choose(3)"></button></nav><figure><canvas id="c"></canvas><label id="state">預覽・可拖曳</label><button id="wide">大畫面</button><button id="paper" hidden><span id="arTitle"></span><img id="actual" alt=""><span id="byline"></span><span id="arText"></span><small>點卷軸放大閱讀 ›</small></button></figure><nav id="readbar" hidden><button id="smPaper" aria-label="縮小卷軸">−</button><button id="pctPaper" aria-label="還原卷軸">100%</button><button id="lgPaper" aria-label="放大卷軸">＋</button><button id="expandRead">放大閱讀</button><button id="holdRead">固定卷軸</button></nav>
@@ -34,6 +35,7 @@ figure{margin:9px 0;isolation:isolate}figure canvas{height:clamp(320px,53svh,610
 </article></dialog>
 <video hidden playsinline muted></video></main>
 <script>
+// 共用元素與目前的種植狀態
 const $=id=>document.getElementById(id),c=$('c'),g=c.getContext('2d'),v=document.querySelector('video'),buf=document.createElement('canvas'),bg=buf.getContext('2d',{willReadFrequently:true})
 let level=0,water=false,sun=false,ar=false,pose=null,angle=.35,last=0,ac,enabled=false,stamp=-5000,seq=0
 const crops=[
@@ -41,6 +43,7 @@ const crops=[
 ['鳳梨',['種下冠芽','葉子展開','小花聚集','結出青果','鳳梨成熟'],['鳳梨頭頂的一叢葉子叫冠芽，可以拿來種。','尖尖的葉子一圈圈往外長。','中間冒出一串小花，試著找出紫色的花。','許多小果實慢慢合在一起，上面冒出新冠芽。','仔細看圖卡，一格一格的果眼是小花留下的痕跡。'],0,'鳳梨是許多小果實合在一起的聚花果。'],
 ['地瓜',['種下藤苗','長出新根','藤葉伸展','根部膨大','採收地瓜'],['剪下一段地瓜藤，把莖節種進土裡。','看土壤剖面，細根從埋進土裡的莖節長出來。','葉片製造糖，養分會送往地下。','有些根開始儲存養分，變得胖胖的。','藏在地下的紫紅色地瓜，可以挖出來了！'],1,'地瓜是儲存養分的塊根。'],
 ['馬鈴薯',['種下種薯','芽眼發芽','長出地下莖','莖端膨大','採收薯塊'],['種薯上凹凹的小點叫芽眼，新芽會從這裡長出來。','新芽穿過泥土，長出綠葉。','看看土裡，地下莖正往兩邊伸長。','地下莖的末端逐漸變胖，形成小薯塊。','找找金黃色薯塊上的小芽眼。'],2,'馬鈴薯是地下莖膨大形成的塊莖。']]
+// 圖鑑資料、收成貼紙與目前選中的植物
 let crop=0,levels=crops.map(()=>[0,false,false]),badges=[false,false,false,false],pending=-1,hits=0,cardNo=0
 const library=[
 ['Citrullus lanatus','葫蘆科','果實','西瓜怎麼躺在地上？','西瓜的藤沿著地面伸長。雌花下方有個小小的子房，授粉後就能慢慢長成大西瓜。','找找小黃花下面，哪一朵帶著迷你西瓜？','西瓜','西瓜藤沿地面生長，果實就躺在地上。'],
@@ -52,6 +55,7 @@ const photos=[
 ['Pineapple_and_cross_section.jpg','Fir0002/Flagstaffotos','CC BY-NC 3.0','https://creativecommons.org/licenses/by-nc/3.0/'],
 ['Ipomoea_batatas_006.JPG','Llez','CC BY-SA 3.0','https://creativecommons.org/licenses/by-sa/3.0/'],
 ['Patates.jpg','Scott Bauer, USDA ARS','公有領域','https://commons.wikimedia.org/wiki/File:Patates.jpg']]
+// 圖卡、卷軸與閱讀模式
 let reading=false,bookHold=false,blueSeen=false,kind=0
 function setPhoto(){
 let [file,by,lic,url]=photos[crop]
@@ -136,6 +140,7 @@ function resumeScan(){
  $('state').textContent='對準種植卡或知識卡'
  $('help').textContent='掃 V3 種植卡培育植物，掃藍點知識卡看 AR 卷軸。'
 }
+// 圖卡辨識：先找藍點卷軸，再比對種植卡圖案
 function scan(data,w,h){let p=spotBook(data,w,h);return p||(blueSeen?null:track(data,w,h))}
 
 let entry=-1,cut=true,picked=false,pickStart=-5000
@@ -179,6 +184,7 @@ $('sound').onclick=()=>{ac??=new (window.AudioContext||window.webkitAudioContext
 function care(id){if($(id).disabled)return;if(id==='water')water=true;else sun=true;if(water&&sun){level++;water=sun=false;stamp=performance.now()}ping(level===4?880:id==='water'?320:520);ui()}
 $('water').onclick=()=>care('water');$('sun').onclick=()=>care('sun')
 $('reset').onclick=()=>{level=0;picked=false;water=sun=false;$('answer').textContent='';stamp=-5000;ui()}
+// 模型視角與拖曳旋轉控制
 let pitch=.45,follow=false,drag=null
 function highlight(i){$('views').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))}
 function view(i){follow=i===3;angle=i===1?.35:0;pitch=[.07,.45,Math.PI/2,.45][i];highlight(i)}
@@ -203,6 +209,7 @@ scale=Math.min(scale,Math.max(...side)*1.22,Math.max(0,cy-6)/(.76*v+.36*u+.001))
 return ([x,y,z])=>{let X=x*cs-y*sn,Y=y*cs+x*sn
 return [cx+scale*X,cy+scale*(Y*u-z*v),2-Y*v-z*u]}}
 view(1)
+// 模型縮放與固定狀態
 let zoom=1,pinned=false,fromCamera=false,lastSeen=-Infinity
 function resizeModel(step){
 zoom=step?Math.max(.5,Math.min(2.5,zoom+step)):1
@@ -237,6 +244,7 @@ for(let [,pts] of faces)for(let pt of pts){pt[0]=pt[0]*zoom+dx;pt[1]=pt[1]*zoom+
 function stop(){bookHold=false;asBook(false);entry=-1;pinned=false;fromCamera=false;lastSeen=-Infinity;$('follow').hidden=true;if(follow)view(1);seq++;pending=-1;hits=0;v.srcObject?.getTracks().forEach(t=>t.stop());v.srcObject=null;ar=false;pose=null;lockUI();$('cam').textContent='啟動 AR';$('state').textContent='預覽・可拖曳';$('help').textContent='每階段各點一次澆水和日照，代表經過一段時間。實際生長需求會隨植物種類改變。';ui()}
 window.addEventListener('pagehide',stop)
 $('card').onclick=()=>{stop();showCard(crop);$('target').showModal()}
+// 相機與 AR 啟動／停止
 $('cam').onclick=async()=>{if(ar)return stop();if(pinned||bookHold)stop();let id=++seq;try{
 $('state').textContent='請允許使用相機';let stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});if(id!==seq){stream.getTracks().forEach(t=>t.stop());return}v.srcObject=stream;await v.play();if(id!==seq)return;ar=true;entry=-1;lockUI();$('follow').hidden=false;$('cam').textContent='停止 AR';$('help').textContent='種植卡對準蔬果即可。知識卡請讓四個藍點都入鏡，點卷軸可放大實物照片。';ui()
 }catch(e){if(id===seq){stop();$('help').textContent='請在 iPhone Safari 允許相機權限，再重新啟動 AR。'}}}
@@ -303,7 +311,8 @@ if(tests.length)$('help').textContent='圖鑑檢查 '+tests.map(d=>scan(d,200,20
 }
 learn().catch(()=>{$('help').textContent='圖卡載入失敗，請重新整理頁面。'})
 
-// Perspective mapping from a unit square. Estimate height axis from the two plane directions.
+// 透視投影與 3D 模型繪製
+// 根據圖卡四角座標估算模型的高度與投影方向。
 function project(p,w,h){
 let f=Math.max(w,h)*1.1,pts=p.map(([x,y])=>[(x-.5)*w/f,(y-.5)*h/f])
 let [[a,b],[c,d],[e,j],[k,l]]=pts,D=(c-e)*(l-j)-(k-e)*(d-j),U=a-c+e-k,V=b-d+j-l
@@ -422,6 +431,7 @@ if(!ar){let bottom=-1,x0=Infinity,x1=-Infinity
 for(let [,pts] of faces)for(let [x,y] of pts){bottom=Math.max(bottom,y);x0=Math.min(x0,x);x1=Math.max(x1,x)}
 g.save();g.translate((x0+x1)/2,bottom-3);g.scale(Math.max(1,(x1-x0)*.63),13);let grad=g.createRadialGradient(0,0,0,0,0,1);grad.addColorStop(0,'#2b483857');grad.addColorStop(1,'#28463500');g.fillStyle=grad;g.fillRect(-1,-1,2,2);g.restore()}
 faces.sort((a,b)=>b[0]-a[0]);for(let [,pts,color] of faces){g.beginPath();for(let [x,y] of pts)g.lineTo(x,y);g.closePath();g.fillStyle=g.strokeStyle=color;g.lineWidth=.54;g.fill();g.stroke()}}
+// 畫面動畫主迴圈：更新相機影像與 3D 模型
 let renderedKey=null,prev=-100
 function frame(t){requestAnimationFrame(frame);if($('folio').open)return;if(t-prev<40)return;prev=t
 let w=c.clientWidth,h=c.clientHeight;if(!w||!h)return
